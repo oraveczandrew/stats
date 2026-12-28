@@ -368,7 +368,6 @@
 "Disk usage" = "Utilização do disco"; // translategemma:4b
 "Total read" = "Total lido"; // translategemma:4b
 "Total written" = "Total escrito"; // translategemma:4b
-"File system" = "Sistema de ficheiros"; // gemma4:31b-it-qat
 "Connection type" = "Tipo de ligação"; // gemma4:31b-it-qat
 "BSD name" = "Nome BSD"; // gemma4:31b-it-qat
 "Encrypted" = "Encriptado"; // gemma4:31b-it-qat
@@ -380,6 +379,7 @@
 "Available spare" = "Reserva disponível"; // gemma4:31b-it-qat
 "Unsafe shutdowns" = "Encerramentos inseguros"; // gemma4:31b-it-qat
 "Media errors" = "Erros de média"; // gemma4:31b-it-qat
+"Bad sectors" = "Setores defeituosos";
 "Threshold" = "Limiar"; // gemma4:31b-it-qat
 "Spare below threshold" = "Reserva abaixo do limiar"; // gemma4:31b-it-qat
 "Temperature out of range" = "Temperatura fora do intervalo"; // gemma4:31b-it-qat
@@ -387,6 +387,7 @@
 "Read-only mode" = "Modo apenas leitura"; // gemma4:31b-it-qat
 "Backup failed" = "Falha na cópia de segurança"; // gemma4:31b-it-qat
 "All disks" = "Todos os discos"; // qwen3.8:27b
+"Volumes" = "Volumes";
 "Disk details" = "Detalhes do disco"; // qwen3.8:27b
 "Main color" = "Cor principal"; // qwen3.8:27b
 "Read / Write history" = "Histórico de leitura / escrita"; // qwen3.8:27b

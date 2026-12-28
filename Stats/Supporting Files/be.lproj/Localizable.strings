@@ -368,7 +368,6 @@
 "Disk usage" = "Выкарыстанне дыска";
 "Total read" = "Усяго прачытана";
 "Total written" = "Усяго запісана";
-"File system" = "Файлавая сістэма";
 "Connection type" = "Тып падлучэння";
 "BSD name" = "Імя BSD";
 "Encrypted" = "Зашыфраваны";
@@ -380,6 +379,7 @@
 "Available spare" = "Даступны рэзерв";
 "Unsafe shutdowns" = "Аварыйныя выключэнні";
 "Media errors" = "Памылкі носьбіта";
+"Bad sectors" = "Дрэнныя сектары";
 "Threshold" = "Парог";
 "Spare below threshold" = "Рэзерв ніжэй за парог";
 "Temperature out of range" = "Тэмпература па-за дапушчальным дыяпазонам";
@@ -387,6 +387,7 @@
 "Read-only mode" = "Рэжым толькі для чытання";
 "Backup failed" = "Памылка рэзервовага капіявання";
 "All disks" = "Усе дыскі";
+"Volumes" = "Тамы";
 "Disk details" = "Звесткі пра дыск";
 "Main color" = "Асноўны колер";
 "Read / Write history" = "Гісторыя чытання / запісу";

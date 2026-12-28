@@ -368,7 +368,6 @@
 "Disk usage" = "Sử dụng ổ đĩa";
 "Total read" = "Tổng dữ liệu đọc";
 "Total written" = "Tổng dữ liệu ghi";
-"File system" = "Hệ thống tệp"; // gemma4:31b-it-qat
 "Connection type" = "Loại kết nối"; // gemma4:31b-it-qat
 "BSD name" = "Tên BSD"; // gemma4:31b-it-qat
 "Encrypted" = "Đã mã hóa"; // gemma4:31b-it-qat
@@ -380,6 +379,7 @@
 "Available spare" = "Dự phòng khả dụng"; // gemma4:31b-it-qat
 "Unsafe shutdowns" = "Tắt máy không an toàn"; // gemma4:31b-it-qat
 "Media errors" = "Lỗi phương tiện"; // gemma4:31b-it-qat
+"Bad sectors" = "Sector lỗi";
 "Threshold" = "Ngưỡng"; // gemma4:31b-it-qat
 "Spare below threshold" = "Dự phòng dưới ngưỡng"; // gemma4:31b-it-qat
 "Temperature out of range" = "Nhiệt độ ngoài phạm vi"; // gemma4:31b-it-qat
@@ -387,6 +387,7 @@
 "Read-only mode" = "Chế độ chỉ đọc"; // gemma4:31b-it-qat
 "Backup failed" = "Sao lưu thất bại"; // gemma4:31b-it-qat
 "All disks" = "Tất cả ổ đĩa"; // qwen3.8:27b
+"Volumes" = "Phân vùng";
 "Disk details" = "Chi tiết ổ đĩa"; // qwen3.8:27b
 "Main color" = "Màu chính"; // qwen3.8:27b
 "Read / Write history" = "Lịch sử đọc / ghi"; // qwen3.8:27b

@@ -368,7 +368,6 @@
 "Disk usage" = "Diskbruk";
 "Total read" = "Totalt lest"; // gemma4:31b
 "Total written" = "Totalt skrevet"; // translategemma:4b
-"File system" = "Filsystem"; // gemma4:31b-it-qat
 "Connection type" = "Tilkoblingstype"; // gemma4:31b-it-qat
 "BSD name" = "BSD-navn"; // gemma4:31b-it-qat
 "Encrypted" = "Kryptert"; // gemma4:31b-it-qat
@@ -380,6 +379,7 @@
 "Available spare" = "Tilgjengelig reserve"; // gemma4:31b-it-qat
 "Unsafe shutdowns" = "Usikre avslutninger"; // gemma4:31b-it-qat
 "Media errors" = "Mediefeil"; // gemma4:31b-it-qat
+"Bad sectors" = "Dårlige sektorer";
 "Threshold" = "Terskel"; // gemma4:31b-it-qat
 "Spare below threshold" = "Reserve under terskel"; // gemma4:31b-it-qat
 "Temperature out of range" = "Temperatur utenfor området"; // gemma4:31b-it-qat
@@ -387,6 +387,7 @@
 "Read-only mode" = "Skrivebeskyttet modus"; // gemma4:31b-it-qat
 "Backup failed" = "Sikkerhetskopiering mislyktes"; // gemma4:31b-it-qat
 "All disks" = "Alle disker"; // qwen3.8:27b
+"Volumes" = "Volumer";
 "Disk details" = "Diskdetaljer"; // qwen3.8:27b
 "Main color" = "Hovedfarge"; // qwen3.8:27b
 "Read / Write history" = "Lese / skrivehistorikk"; // qwen3.8:27b

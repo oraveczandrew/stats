@@ -368,7 +368,6 @@
 "Disk usage" = "استفاده از دیسک"; // gemma4:31b
 "Total read" = "مجموع خوانده شده"; // gemma4:31b
 "Total written" = "مجموع نوشته‌شده";
-"File system" = "سیستم فایل"; // gemma4:31b-it-qat
 "Connection type" = "نوع اتصال"; // gemma4:31b-it-qat
 "BSD name" = "نام BSD"; // gemma4:31b-it-qat
 "Encrypted" = "رمزگذاری شده"; // gemma4:31b-it-qat
@@ -380,6 +379,7 @@
 "Available spare" = "فضای ذخیره موجود";
 "Unsafe shutdowns" = "خاموشی‌های غیر ایمن"; // gemma4:31b-it-qat
 "Media errors" = "خطاهای رسانه"; // gemma4:31b-it-qat
+"Bad sectors" = "بخش‌های خراب";
 "Threshold" = "آستانه"; // gemma4:31b-it-qat
 "Spare below threshold" = "فضای ذخیره کمتر از آستانه";
 "Temperature out of range" = "دما خارج از محدوده"; // gemma4:31b-it-qat
@@ -387,6 +387,7 @@
 "Read-only mode" = "حالت فقط خواندنی"; // gemma4:31b-it-qat
 "Backup failed" = "پشتیبان‌گیری ناموفق بود"; // gemma4:31b-it-qat
 "All disks" = "همه دیسک‌ها"; // qwen3.8:27b
+"Volumes" = "والیوم‌ها";
 "Disk details" = "جزئیات دیسک"; // qwen3.8:27b
 "Main color" = "رنگ اصلی"; // qwen3.8:27b
 "Read / Write history" = "تاریخچه خواندن / نوشتن"; // qwen3.8:27b

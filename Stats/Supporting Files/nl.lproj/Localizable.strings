@@ -368,7 +368,6 @@
 "Disk usage" = "Schijfgebruik"; // gemma4:31b
 "Total read" = "Totaal gelezen"; // translategemma:4b
 "Total written" = "Totaal geschreven";
-"File system" = "Bestandssysteem"; // gemma4:31b-it-qat
 "Connection type" = "Verbindingstype"; // gemma4:31b-it-qat
 "BSD name" = "BSD-naam"; // gemma4:31b-it-qat
 "Encrypted" = "Versleuteld"; // gemma4:31b-it-qat
@@ -380,6 +379,7 @@
 "Available spare" = "Beschikbare reserve"; // gemma4:31b-it-qat
 "Unsafe shutdowns" = "Onveilige afsluitingen"; // gemma4:31b-it-qat
 "Media errors" = "Mediumfouten"; // gemma4:31b-it-qat
+"Bad sectors" = "Slechte sectoren";
 "Threshold" = "Drempelwaarde"; // gemma4:31b-it-qat
 "Spare below threshold" = "Reserve onder drempelwaarde"; // gemma4:31b-it-qat
 "Temperature out of range" = "Temperatuur buiten bereik"; // gemma4:31b-it-qat
@@ -387,6 +387,7 @@
 "Read-only mode" = "Alleen-lezenmodus"; // gemma4:31b-it-qat
 "Backup failed" = "Back-up mislukt"; // gemma4:31b-it-qat
 "All disks" = "Alle schijven"; // qwen3.8:27b
+"Volumes" = "Volumes";
 "Disk details" = "Schijfdetails"; // qwen3.8:27b
 "Main color" = "Hoofdkleur"; // qwen3.8:27b
 "Read / Write history" = "Lezen / Schrijven geschiedenis"; // qwen3.8:27b

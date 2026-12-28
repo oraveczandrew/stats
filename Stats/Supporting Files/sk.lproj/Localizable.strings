@@ -368,7 +368,6 @@
 "Disk usage" = "Využitie disku"; // gemma4:31b
 "Total read" = "Celkom prečítané"; // gemma4:31b
 "Total written" = "Celkový zápis"; // gemma4:31b
-"File system" = "Súborový systém"; // gemma4:31b-it-qat
 "Connection type" = "Typ pripojenia"; // gemma4:31b-it-qat
 "BSD name" = "Názov BSD"; // gemma4:31b-it-qat
 "Encrypted" = "Zašifrované"; // gemma4:31b-it-qat
@@ -380,6 +379,7 @@
 "Available spare" = "Dostupná rezerva"; // gemma4:31b-it-qat
 "Unsafe shutdowns" = "Nebezpečné vypnutia"; // gemma4:31b-it-qat
 "Media errors" = "Chyby médií"; // gemma4:31b-it-qat
+"Bad sectors" = "Chybné sektory";
 "Threshold" = "Prah"; // gemma4:31b-it-qat
 "Spare below threshold" = "Rezerva pod prahom"; // gemma4:31b-it-qat
 "Temperature out of range" = "Teplota mimo rozsahu"; // gemma4:31b-it-qat
@@ -387,6 +387,7 @@
 "Read-only mode" = "Režim iba na čítanie"; // gemma4:31b-it-qat
 "Backup failed" = "Zálohovanie zlyhalo"; // gemma4:31b-it-qat
 "All disks" = "Všetky disky"; // qwen3.8:27b
+"Volumes" = "Zväzky";
 "Disk details" = "Podrobnosti disku"; // qwen3.8:27b
 "Main color" = "Hlavná farba"; // qwen3.8:27b
 "Read / Write history" = "História čítania / zápisu"; // qwen3.8:27b

@@ -86,9 +86,6 @@ internal class Popup: PopupWrapper {
     }
     
     public override func loadContent() {
-        self.addSection(self.initDashboard())
-        self.addSection(self.initChart())
-        self.addSection(self.initDetails())
         self.addSection(self.initDisks())
         self.addSection(self.initProcesses())
         if let capacity = self.capacity { self.capacityCallback(capacity, mainDiskID: self.mainDiskID) }
@@ -282,25 +279,30 @@ internal class Popup: PopupWrapper {
         self.usedField?.stringValue = mainDisk.map { DiskSize(max($0.size - $0.free, 0)).getReadableMemory() } ?? "n/a"
         self.updateDashboardActivity()
         
-        let drives = value.array.filter { $0.uuid != mainDiskID && $0.popupState }
+        let drives = value.array.filter { $0.popupState }.sorted { ($0.root ? 0 : 1) < ($1.root ? 0 : 1) }
         disks.isHidden = drives.isEmpty
         defer {
             self.resizeToFitContent()
             self.lastList = value.array.compactMap{ $0.uuid }
         }
         
+        let activeIDs = Set(drives.map { $0.uuid })
         self.diskViews.forEach { (v: DiskView) in
-            if !drives.contains(where: { $0.uuid == v.uuid }) {
+            if !activeIDs.contains(v.uuid) {
                 v.removeFromSuperview()
             }
         }
-        drives.forEach { (drive: drive) in
-            if let view = self.diskViews.first(where: { $0.uuid == drive.uuid }) {
-                view.update(drive)
+        
+        var views: [DiskView] = []
+        for drive in drives {
+            let view: DiskView
+            if let existing = self.diskViews.first(where: { $0.uuid == drive.uuid }) {
+                existing.update(drive)
+                view = existing
             } else {
                 let history = self.driveHistories[drive.uuid] ?? NetworkChartData(capacity: 30)
                 self.driveHistories[drive.uuid] = history
-                let view = DiskView(
+                view = DiskView(
                     width: Constants.Popup.width,
                     drive: drive,
                     history: history,
@@ -309,12 +311,13 @@ internal class Popup: PopupWrapper {
                 if let activity = self.activity?.first(where: { $0.uuid == drive.uuid }) {
                     view.updateStats(stats: activity.activity)
                 }
-                disks.addArrangedSubview(view)
                 if let smart = self.smartValues[drive.uuid] {
                     view.updateSMART(smart)
                 }
             }
+            views.append(view)
         }
+        disks.setViews(views, in: .leading)
     }
     
     private func updateSettings(_ value: Disks) {
@@ -576,6 +579,11 @@ internal class DiskView: NSStackView {
         self.addArrangedSubview(self.legendView)
         self.addArrangedSubview(self.detailsView)
         
+        self.detailsView.onHeightChange = { [weak self] in
+            guard let self, self.detailsState else { return }
+            self.toggleDetails()
+        }
+        
         self.toggleDetails()
     }
     
@@ -660,6 +668,9 @@ internal class NameView: NSStackView {
         nameField.toolTip = name
         nameField.title = name
         nameField.cell?.truncatesLastVisibleLine = true
+        nameField.cell?.lineBreakMode = .byTruncatingTail
+        nameField.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        nameField.widthAnchor.constraint(lessThanOrEqualToConstant: width - 24).isActive = true
         
         let detailsButton = PopupButton(toolTip: localizedString("Disk details"), state: self.detailsState) { [weak self] in
             self?.detailsCallback()
@@ -951,7 +962,6 @@ internal class DetailsView: NSStackView {
     
     private var totalReadValueField: ValueField?
     private var totalWrittenValueField: ValueField?
-    private var fileSystemValueField: ValueField?
     private var connectionTypeValueField: ValueField?
     
     private var smartTotalReadValueField: ValueField?
@@ -962,13 +972,19 @@ internal class DetailsView: NSStackView {
     private var powerOnHoursValueField: ValueField?
     private var criticalWarningValueField: ValueField?
     private var availableSpareValueField: ValueField?
+    private var badSectorsValueField: ValueField?
     
     private let statsCache = PopupCache<stats?>()
     private let smartCache = PopupCache<smart_t?>()
+    private var volumeRows: [NSView] = []
+    private var volumesSignature: String = ""
+    private var contentWidth: CGFloat = 0
+    internal var onHeightChange: (() -> Void)? = nil
     
     public init(width: CGFloat, details: drive? = nil) {
         super.init(frame: CGRect(x: 0, y: 0, width: width, height: 0))
         
+        self.contentWidth = width
         self.orientation = .vertical
         self.alignment = .width
         self.spacing = 0
@@ -976,20 +992,20 @@ internal class DetailsView: NSStackView {
         
         self.totalReadValueField = self.addRow("Total read")
         self.totalWrittenValueField = self.addRow("Total written")
-        self.temperatureValueField = self.addRow("Temperature")
-        self.healthValueField = self.addRow("Health")
-        self.fileSystemValueField = self.addRow("File system", detail: true)
         self.connectionTypeValueField = self.addRow("Connection type", detail: true)
         
         let separator = SeparatorView(label: "SMART")
         self.addArrangedSubview(separator)
         self.detailRows.append(separator)
+        self.temperatureValueField = self.addRow("Temperature", detail: true)
+        self.healthValueField = self.addRow("Health", detail: true)
         self.smartTotalReadValueField = self.addRow("Total read", detail: true)
         self.smartTotalWrittenValueField = self.addRow("Total written", detail: true)
         self.powerCyclesValueField = self.addRow("Power cycles", detail: true)
         self.powerOnHoursValueField = self.addRow("Power on hours", detail: true)
         self.criticalWarningValueField = self.addRow("Critical warning", detail: true)
         self.availableSpareValueField = self.addRow("Available spare", detail: true)
+        self.badSectorsValueField = self.addRow("Bad sectors", detail: true)
         
         if let details {
             self.update(details: details)
@@ -1024,8 +1040,35 @@ internal class DetailsView: NSStackView {
     }
     
     public func update(details d: drive) {
-        self.fileSystemValueField?.stringValue = d.fileSystem.isEmpty ? localizedString("Unknown") : d.fileSystem.uppercased()
         self.connectionTypeValueField?.stringValue = d.connectionType.isEmpty ? localizedString("Unknown") : d.connectionType
+        self.updateVolumes(d.volumes ?? [])
+    }
+    
+    private func updateVolumes(_ volumes: [volume]) {
+        let signature = volumes.map { "\($0.bsdName)|\($0.name)|\($0.size)|\($0.used)" }.joined(separator: ";")
+        guard signature != self.volumesSignature else { return }
+        self.volumesSignature = signature
+        
+        self.volumeRows.forEach { $0.removeFromSuperview() }
+        self.volumeRows.removeAll()
+        guard !volumes.isEmpty else { return }
+        
+        let separator = SeparatorView(label: localizedString("Volumes"))
+        self.addArrangedSubview(separator)
+        self.volumeRows.append(separator)
+        
+        for item in volumes {
+            let used = DiskSize(max(0, item.used)).getReadableMemory()
+            let size = DiskSize(max(0, item.size)).getReadableMemory()
+            let usage = item.size > 0 ? "\(used) / \(size)" : localizedString("Unknown")
+            let value = item.fileSystem.isEmpty ? usage : "\(item.fileSystem) · \(usage)"
+            let (_, field, row) = popupRow(self, title: "\(item.name):", value: value)
+            field.font = NSFont.systemFont(ofSize: 11, weight: .regular)
+            self.volumeRows.append(row)
+        }
+        
+        self.setFrameSize(NSSize(width: self.contentWidth, height: self.fittingSize.height))
+        self.onHeightChange?()
     }
     
     public func update(smart: smart_t?) {
@@ -1036,12 +1079,15 @@ internal class DetailsView: NSStackView {
         guard let smart else {
             [
                 self.smartTotalReadValueField, self.smartTotalWrittenValueField, self.temperatureValueField, self.healthValueField,
-                self.powerCyclesValueField, self.powerOnHoursValueField, self.criticalWarningValueField, self.availableSpareValueField
+                self.powerCyclesValueField, self.powerOnHoursValueField
             ].forEach {
                 $0?.stringValue = localizedString("Unavailable")
                 $0?.textColor = .textColor
                 $0?.toolTip = nil
             }
+            self.setCriticalWarning(nil)
+            self.setAvailableSpare(nil, threshold: nil)
+            self.setBadSectors(nil)
             return
         }
         self.smartTotalReadValueField?.toolTip = "\(smart.totalRead / (512 * 1000))"
@@ -1055,26 +1101,58 @@ internal class DetailsView: NSStackView {
         self.powerCyclesValueField?.stringValue = "\(smart.powerCycles)"
         self.powerOnHoursValueField?.stringValue = "\(smart.powerOnHours)"
         
-        if let warning = smart.criticalWarning {
-            let list = smartCriticalWarnings(warning)
-            self.criticalWarningValueField?.stringValue = list.isEmpty ? localizedString("None") : list.joined(separator: ", ")
-            self.criticalWarningValueField?.textColor = list.isEmpty ? .textColor : .systemRed
-        } else {
-            self.criticalWarningValueField?.stringValue = localizedString("Unavailable")
-            self.criticalWarningValueField?.textColor = .textColor
-        }
+        self.setCriticalWarning(smart.criticalWarning)
         
-        self.availableSpareValueField?.textColor = .textColor
-        self.availableSpareValueField?.toolTip = nil
-        if let spare = smart.availableSpare {
-            self.availableSpareValueField?.stringValue = "\(spare)%"
-            if let threshold = smart.spareThreshold {
-                self.availableSpareValueField?.textColor = spare < threshold ? .systemRed : .textColor
-                self.availableSpareValueField?.toolTip = "\(localizedString("Threshold")): \(threshold)%"
-            }
-        } else {
-            self.availableSpareValueField?.stringValue = localizedString("Unavailable")
+        self.setAvailableSpare(smart.availableSpare, threshold: smart.spareThreshold)
+        self.setBadSectors(smart.mediaErrors)
+    }
+    
+    private func setCriticalWarning(_ warning: Int?) {
+        guard let field = self.criticalWarningValueField else { return }
+        self.setRowVisible(field, visible: warning != nil)
+        guard let warning else {
+            field.textColor = .textColor
+            return
         }
+        let list = smartCriticalWarnings(warning)
+        field.stringValue = list.isEmpty ? localizedString("None") : list.joined(separator: ", ")
+        field.textColor = list.isEmpty ? .textColor : .systemRed
+    }
+    
+    private func setAvailableSpare(_ spare: Int?, threshold: Int?) {
+        guard let field = self.availableSpareValueField else { return }
+        self.setRowVisible(field, visible: spare != nil)
+        guard let spare else {
+            field.textColor = .textColor
+            field.toolTip = nil
+            return
+        }
+        field.stringValue = "\(spare)%"
+        field.textColor = .textColor
+        field.toolTip = nil
+        if let threshold {
+            field.textColor = spare < threshold ? .systemRed : .textColor
+            field.toolTip = "\(localizedString("Threshold")): \(threshold)%"
+        }
+    }
+    
+    private func setBadSectors(_ errors: Int64?) {
+        guard let field = self.badSectorsValueField else { return }
+        self.setRowVisible(field, visible: errors != nil)
+        guard let errors else {
+            field.textColor = .textColor
+            return
+        }
+        field.stringValue = "\(errors)"
+        field.textColor = errors > 0 ? .systemRed : .textColor
+    }
+    
+    private func setRowVisible(_ field: ValueField, visible: Bool) {
+        guard let row = field.superview else { return }
+        if row.isHidden == !visible { return }
+        row.isHidden = !visible
+        self.setFrameSize(NSSize(width: self.contentWidth, height: self.fittingSize.height))
+        self.onHeightChange?()
     }
     
     public func appear() {

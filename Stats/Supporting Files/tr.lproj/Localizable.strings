@@ -368,7 +368,6 @@
 "Disk usage" = "Disk kullanımı";
 "Total read" = "Toplam okuma";
 "Total written" = "Toplam yazma";
-"File system" = "Dosya sistemi"; // gemma4:31b-it-qat
 "Connection type" = "Bağlantı türü"; // gemma4:31b-it-qat
 "BSD name" = "BSD adı"; // gemma4:31b-it-qat
 "Encrypted" = "Şifreli"; // gemma4:31b-it-qat
@@ -380,6 +379,7 @@
 "Available spare" = "Kullanılabilir yedek"; // gemma4:31b-it-qat
 "Unsafe shutdowns" = "Güvenli olmayan kapanmalar"; // gemma4:31b-it-qat
 "Media errors" = "Medya hataları"; // gemma4:31b-it-qat
+"Bad sectors" = "Bozuk sektörler";
 "Threshold" = "Eşik"; // gemma4:31b-it-qat
 "Spare below threshold" = "Yedek kapasitesi eşik değerinin altında"; // gemma4:31b-it-qat
 "Temperature out of range" = "Sıcaklık aralığın dışında"; // gemma4:31b-it-qat
@@ -387,6 +387,7 @@
 "Read-only mode" = "Salt okunur mod"; // gemma4:31b-it-qat
 "Backup failed" = "Yedekleme başarısız oldu"; // gemma4:31b-it-qat
 "All disks" = "Tüm diskler"; // qwen3.8:27b
+"Volumes" = "Birimler";
 "Disk details" = "Disk detayları"; // qwen3.8:27b
 "Main color" = "Ana renk"; // qwen3.8:27b
 "Read / Write history" = "Okuma / Yazma geçmişi"; // qwen3.8:27b

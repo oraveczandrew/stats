@@ -368,7 +368,6 @@
 "Disk usage" = "Utilizarea discului"; // gemma4:31b
 "Total read" = "Total citit"; // translategemma:4b
 "Total written" = "Total scris"; // translategemma:4b
-"File system" = "Sistem de fișiere"; // gemma4:31b-it-qat
 "Connection type" = "Tipul conexiunii"; // gemma4:31b-it-qat
 "BSD name" = "Nume BSD"; // gemma4:31b-it-qat
 "Encrypted" = "Criptat"; // gemma4:31b-it-qat
@@ -380,6 +379,7 @@
 "Available spare" = "Rezervă disponibilă"; // gemma4:31b-it-qat
 "Unsafe shutdowns" = "Opriri nesigure"; // gemma4:31b-it-qat
 "Media errors" = "Erori de suport"; // gemma4:31b-it-qat
+"Bad sectors" = "Sectoare defecte";
 "Threshold" = "Prag"; // gemma4:31b-it-qat
 "Spare below threshold" = "Rezervă sub prag"; // gemma4:31b-it-qat
 "Temperature out of range" = "Temperatura în afara intervalului"; // gemma4:31b-it-qat
@@ -387,6 +387,7 @@
 "Read-only mode" = "Mod doar pentru citire"; // gemma4:31b-it-qat
 "Backup failed" = "Copierea de rezervă a eșuat"; // gemma4:31b-it-qat
 "All disks" = "Toate discurile"; // qwen3.8:27b
+"Volumes" = "Volume";
 "Disk details" = "Detalii disc"; // qwen3.8:27b
 "Main color" = "Culoare principală"; // qwen3.8:27b
 "Read / Write history" = "Istoric citire / scriere"; // qwen3.8:27b

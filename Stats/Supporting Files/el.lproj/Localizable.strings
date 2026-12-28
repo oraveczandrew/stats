@@ -368,7 +368,6 @@
 "Disk usage" = "Χρήση δίσκου"; // translategemma:4b
 "Total read" = "Συνολική ανάγνωση"; // translategemma:4b
 "Total written" = "Συνολικά γραμμένα"; // gemma4:31b
-"File system" = "Σύστημα αρχείων"; // gemma4:31b-it-qat
 "Connection type" = "Τύπος σύνδεσης"; // gemma4:31b-it-qat
 "BSD name" = "Όνομα BSD"; // gemma4:31b-it-qat
 "Encrypted" = "Κρυπτογραφημένο"; // gemma4:31b-it-qat
@@ -380,6 +379,7 @@
 "Available spare" = "Διαθέσιμο απόθεμα"; // gemma4:31b-it-qat
 "Unsafe shutdowns" = "Μη ασφαλείς απενεργοποιήσεις"; // gemma4:31b-it-qat
 "Media errors" = "Σφάλματα μέσου"; // gemma4:31b-it-qat
+"Bad sectors" = "Κακοί τομείς";
 "Threshold" = "Όριο"; // gemma4:31b-it-qat
 "Spare below threshold" = "Απόθεμα κάτω από το όριο"; // gemma4:31b-it-qat
 "Temperature out of range" = "Θερμοκρασία εκτός ορίων"; // gemma4:31b-it-qat
@@ -387,6 +387,7 @@
 "Read-only mode" = "Λειτουργία μόνο για ανάγνωση"; // gemma4:31b-it-qat
 "Backup failed" = "Αποτυχία αντιγράφου ασφαλείας"; // gemma4:31b-it-qat
 "All disks" = "Όλοι οι δίσκοι"; // qwen3.8:27b
+"Volumes" = "Τόμοι";
 "Disk details" = "Λεπτομέρειες δίσκου"; // qwen3.8:27b
 "Main color" = "Κύριο χρώμα"; // qwen3.8:27b
 "Read / Write history" = "Ιστορικό ανάγνωσης / εγγραφής"; // qwen3.8:27b

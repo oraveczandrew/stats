@@ -368,7 +368,6 @@
 "Disk usage" = "Użycie dysku";
 "Total read" = "Całkowity odczyt";
 "Total written" = "Całkowity zapis";
-"File system" = "System plików";
 "Connection type" = "Typ połączenia";
 "BSD name" = "Nazwa BSD";
 "Encrypted" = "Zaszyfrowany";
@@ -380,6 +379,7 @@
 "Available spare" = "Dostępna rezerwa";
 "Unsafe shutdowns" = "Niebezpieczne wyłączenia";
 "Media errors" = "Błędy nośnika";
+"Bad sectors" = "Uszkodzone sektory";
 "Threshold" = "Próg";
 "Spare below threshold" = "Rezerwa poniżej progu";
 "Temperature out of range" = "Temperatura poza zakresem";
@@ -387,6 +387,7 @@
 "Read-only mode" = "Tryb tylko do odczytu";
 "Backup failed" = "Kopia zapasowa nie powiodła się";
 "All disks" = "Wszystkie dyski";
+"Volumes" = "Woluminy";
 "Disk details" = "Szczegóły dysku";
 "Main color" = "Główny kolor";
 "Read / Write history" = "Historia odczytu / zapisu";

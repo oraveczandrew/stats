@@ -368,7 +368,6 @@
 "Disk usage" = "ディスク使用量"; // translategemma:4b
 "Total read" = "合計読み取り"; // gemma4:31b
 "Total written" = "総書き込み量";
-"File system" = "ファイルシステム"; // gemma4:31b-it-qat
 "Connection type" = "接続タイプ"; // gemma4:31b-it-qat
 "BSD name" = "BSD名"; // gemma4:31b-it-qat
 "Encrypted" = "暗号化済み"; // gemma4:31b-it-qat
@@ -380,6 +379,7 @@
 "Available spare" = "利用可能な予備"; // gemma4:31b-it-qat
 "Unsafe shutdowns" = "異常シャットダウン"; // gemma4:31b-it-qat
 "Media errors" = "メディアエラー"; // gemma4:31b-it-qat
+"Bad sectors" = "不良セクター";
 "Threshold" = "しきい値"; // gemma4:31b-it-qat
 "Spare below threshold" = "予備がしきい値未満"; // gemma4:31b-it-qat
 "Temperature out of range" = "温度範囲外"; // gemma4:31b-it-qat
@@ -387,6 +387,7 @@
 "Read-only mode" = "読み取り専用モード"; // gemma4:31b-it-qat
 "Backup failed" = "バックアップに失敗しました"; // gemma4:31b-it-qat
 "All disks" = "すべてのディスク"; // qwen3.8:27b
+"Volumes" = "ボリューム";
 "Disk details" = "ディスク詳細"; // qwen3.8:27b
 "Main color" = "メインカラー"; // qwen3.8:27b
 "Read / Write history" = "読み取り / 書き込み履歴"; // qwen3.8:27b

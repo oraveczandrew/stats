@@ -368,7 +368,6 @@
 "Disk usage" = "ডিস্ক ব্যবহার";
 "Total read" = "মোট পড়া";
 "Total written" = "মোট লেখা";
-"File system" = "ফাইল সিস্টেম"; // gemma4:31b-it-qat
 "Connection type" = "সংযোগের ধরন"; // gemma4:31b-it-qat
 "BSD name" = "BSD নাম"; // gemma4:31b-it-qat
 "Encrypted" = "এনক্রিপ্ট করা"; // gemma4:31b-it-qat
@@ -380,6 +379,7 @@
 "Available spare" = "উপলব্ধ অতিরিক্ত"; // gemma4:31b-it-qat
 "Unsafe shutdowns" = "অনিরাপদ শাটডাউন"; // gemma4:31b-it-qat
 "Media errors" = "মিডিয়া ত্রুটি"; // gemma4:31b-it-qat
+"Bad sectors" = "খারাপ সেক্টর";
 "Threshold" = "সীমা"; // gemma4:31b-it-qat
 "Spare below threshold" = "সীমার নিচে স্পেয়ার"; // gemma4:31b-it-qat
 "Temperature out of range" = "তাপমাত্রা সীমার বাইরে"; // gemma4:31b-it-qat
@@ -387,6 +387,7 @@
 "Read-only mode" = "শুধুমাত্র পড়ার মোড"; // gemma4:31b-it-qat
 "Backup failed" = "ব্যাকআপ ব্যর্থ হয়েছে"; // gemma4:31b-it-qat
 "All disks" = "সব ডিস্ক"; // qwen3.8:27b
+"Volumes" = "ভলিউম";
 "Disk details" = "ডিস্কের বিস্তারিত"; // qwen3.8:27b
 "Main color" = "প্রধান রং"; // qwen3.8:27b
 "Read / Write history" = "পড়া / লেখা ইতিহাস"; // qwen3.8:27b

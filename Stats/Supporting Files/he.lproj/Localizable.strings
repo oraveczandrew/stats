@@ -368,7 +368,6 @@
 "Disk usage" = "שימוש בדיסק"; // translategemma:4b
 "Total read" = "סך הקריאה"; // gemma4:31b
 "Total written" = "סה\"כ נכתב"; // gemma4:31b
-"File system" = "מערכת קבצים"; // gemma4:31b-it-qat
 "Connection type" = "סוג החיבור"; // gemma4:31b-it-qat
 "BSD name" = "שם BSD"; // gemma4:31b-it-qat
 "Encrypted" = "מוצפן"; // gemma4:31b-it-qat
@@ -380,6 +379,7 @@
 "Available spare" = "רזרבה זמינה"; // gemma4:31b-it-qat
 "Unsafe shutdowns" = "כיבויים לא בטוחים"; // gemma4:31b-it-qat
 "Media errors" = "שגיאות מדיה"; // gemma4:31b-it-qat
+"Bad sectors" = "מגזרים פגומים";
 "Threshold" = "סף"; // gemma4:31b-it-qat
 "Spare below threshold" = "רזרבה מתחת לסף"; // gemma4:31b-it-qat
 "Temperature out of range" = "טמפרטורה מחוץ לטווח"; // gemma4:31b-it-qat
@@ -387,6 +387,7 @@
 "Read-only mode" = "מצב קריאה בלבד"; // gemma4:31b-it-qat
 "Backup failed" = "הגיבוי נכשל"; // gemma4:31b-it-qat
 "All disks" = "כל הכוננים"; // qwen3.8:27b
+"Volumes" = "כרכים";
 "Disk details" = "פרטי דיסק"; // qwen3.8:27b
 "Main color" = "צבע ראשי"; // qwen3.8:27b
 "Read / Write history" = "היסטורית קריאה / כתיבה"; // qwen3.8:27b

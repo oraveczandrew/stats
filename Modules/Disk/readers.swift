@@ -88,6 +88,8 @@ internal class CapacityReader: Reader<Disks> {
                                 if let path = d.path {
                                     self.list.updateFreeSize(idx, newValue: self.diskSpaceInBytes(path, fileSystem: d.fileSystem).free)
                                 }
+                                let info = diskInfo(for: d.BSDName)
+                                self.list.updateInfoData(idx, mediaName: info?.name, volumes: info?.volumes)
                                 continue
                             }
                         }
@@ -349,6 +351,172 @@ private func driveIdentityChanged(_ d: drive, _ url: URL, _ disk: DADisk) -> Boo
     return false
 }
 
+private struct PhysicalDiskInfo {
+    var name: String? = nil
+    var volumes: [volume] = []
+}
+
+private var disksInfoCache: [String: PhysicalDiskInfo] = [:]
+private var disksInfoCacheDate: Date = .distantPast
+private let disksInfoCacheLock = NSLock()
+
+private func isVisibleMountPoint(_ path: String) -> Bool {
+    path == "/" || path.hasPrefix("/Volumes/")
+}
+
+private func mountedUsedBytes(at path: String) -> Int64 {
+    guard let attrs = try? FileManager.default.attributesOfFileSystem(forPath: path),
+          let total = (attrs[.systemSize] as? NSNumber)?.int64Value,
+          let free = (attrs[.systemFreeSize] as? NSNumber)?.int64Value else { return 0 }
+    return max(0, total - free)
+}
+
+private func loadDisksInfo() -> [String: PhysicalDiskInfo] {
+    let task = Process()
+    task.executableURL = URL(fileURLWithPath: "/usr/sbin/diskutil")
+    task.arguments = ["list", "-plist"]
+    let pipe = Pipe()
+    task.standardOutput = pipe
+    task.standardError = FileHandle.nullDevice
+    do {
+        try task.run()
+    } catch {
+        return [:]
+    }
+    let data = pipe.fileHandleForReading.readDataToEndOfFile()
+    task.waitUntilExit()
+    guard let plist = try? PropertyListSerialization.propertyList(from: data, options: [], format: nil) as? [String: Any],
+          let containers = plist["AllDisksAndPartitions"] as? [[String: Any]] else {
+        return [:]
+    }
+    
+    var deviceToPhysical: [String: String] = [:]
+    for disk in containers {
+        guard let id = disk["DeviceIdentifier"] as? String else { continue }
+        if let parts = disk["Partitions"] as? [[String: Any]] {
+            deviceToPhysical[id] = id
+            for part in parts {
+                if let pid = part["DeviceIdentifier"] as? String {
+                    deviceToPhysical[pid] = id
+                }
+            }
+        } else if disk["APFSPhysicalStores"] == nil {
+            deviceToPhysical[id] = id
+        }
+    }
+    
+    var volumesByPhysical: [String: [volume]] = [:]
+    var namesByPhysical: [String: [String]] = [:]
+    var rootNameByPhysical: [String: String] = [:]
+    var snapshotIDs: [String: String] = [:]
+    
+    // Non-APFS mounted partitions (e.g. EFI)
+    for disk in containers {
+        guard let phys = disk["DeviceIdentifier"] as? String,
+              let parts = disk["Partitions"] as? [[String: Any]] else { continue }
+        for part in parts {
+            guard let pid = part["DeviceIdentifier"] as? String,
+                  let name = part["VolumeName"] as? String, !name.isEmpty else { continue }
+            if (part["Content"] as? String) == "Apple_APFS" { continue }
+            let size = (part["Size"] as? NSNumber)?.int64Value ?? 0
+            let mountPoint = part["MountPoint"] as? String
+            let used = mountPoint.map { mountedUsedBytes(at: $0) } ?? 0
+            let content = part["Content"] as? String ?? ""
+            let fileSystem = content == "EFI" ? "FAT32" : content
+            volumesByPhysical[phys, default: []].append(volume(name: name, bsdName: pid, size: size, used: used, fileSystem: fileSystem))
+            if let mp = mountPoint, isVisibleMountPoint(mp), !(namesByPhysical[phys] ?? []).contains(name) {
+                namesByPhysical[phys, default: []].append(name)
+            }
+        }
+    }
+    
+    // APFS containers and their volumes
+    for disk in containers {
+        guard let stores = disk["APFSPhysicalStores"] as? [[String: Any]],
+              let volEntries = disk["APFSVolumes"] as? [[String: Any]] else { continue }
+        guard let phys = stores.compactMap({ ($0["DeviceIdentifier"] as? String).flatMap { deviceToPhysical[$0] } }).first else { continue }
+        let snapshots = Set(volEntries.flatMap { ($0["MountedSnapshots"] as? [[String: Any]])?.compactMap { $0["SnapshotBSD"] as? String } ?? [] })
+        var list: [volume] = []
+        
+        for v in volEntries {
+            guard let vid = v["DeviceIdentifier"] as? String else { continue }
+            for s in (v["MountedSnapshots"] as? [[String: Any]] ?? []) {
+                if let snapshot = s["SnapshotBSD"] as? String {
+                    snapshotIDs[snapshot] = phys
+                }
+            }
+            if snapshots.contains(vid) {
+                snapshotIDs[vid] = phys
+                continue
+            }
+            let name = v["VolumeName"] as? String ?? vid
+            let size = (v["Size"] as? NSNumber)?.int64Value ?? 0
+            let used = (v["CapacityInUse"] as? NSNumber)?.int64Value ?? 0
+            list.append(volume(name: name, bsdName: vid, size: size, used: used, fileSystem: "APFS"))
+            
+            var visible = false
+            var isRoot = false
+            if let mp = v["MountPoint"] as? String, isVisibleMountPoint(mp) {
+                visible = true
+                if mp == "/" { isRoot = true }
+            }
+            for s in (v["MountedSnapshots"] as? [[String: Any]] ?? []) {
+                if let mp = s["SnapshotMountPoint"] as? String, isVisibleMountPoint(mp) {
+                    visible = true
+                    if mp == "/" { isRoot = true }
+                }
+            }
+            if visible {
+                if !(namesByPhysical[phys] ?? []).contains(name) {
+                    namesByPhysical[phys, default: []].append(name)
+                }
+                if isRoot { rootNameByPhysical[phys] = name }
+            }
+        }
+        if !list.isEmpty {
+            volumesByPhysical[phys] = list + (volumesByPhysical[phys] ?? [])
+        }
+    }
+    
+    var infos: [String: PhysicalDiskInfo] = [:]
+    for (phys, volumes) in volumesByPhysical {
+        var ordered = volumes
+        if let root = rootNameByPhysical[phys], let idx = ordered.firstIndex(where: { $0.name == root }) {
+            let rootVolume = ordered.remove(at: idx)
+            ordered.insert(rootVolume, at: 0)
+        }
+        var names = namesByPhysical[phys] ?? []
+        if let root = rootNameByPhysical[phys] {
+            names.removeAll { $0 == root }
+            names.insert(root, at: 0)
+        }
+        let info = PhysicalDiskInfo(name: names.isEmpty ? nil : names.joined(separator: ", "), volumes: ordered)
+        infos[phys] = info
+        for v in ordered { infos[v.bsdName] = info }
+        for (snapshot, owner) in snapshotIDs where owner == phys {
+            infos[snapshot] = info
+        }
+    }
+    return infos
+}
+
+private func diskInfo(for bsdName: String) -> PhysicalDiskInfo? {
+    disksInfoCacheLock.lock()
+    defer { disksInfoCacheLock.unlock() }
+    
+    if Date().timeIntervalSince(disksInfoCacheDate) > 60 {
+        disksInfoCache = loadDisksInfo()
+        disksInfoCacheDate = Date()
+    }
+    if let exact = disksInfoCache[bsdName] {
+        return exact
+    }
+    if let key = disksInfoCache.keys.filter({ bsdName.hasPrefix($0) }).max(by: { $0.count < $1.count }) {
+        return disksInfoCache[key]
+    }
+    return nil
+}
+
 private func driveDetails(_ disk: DADisk, removableState: Bool) -> drive? {
     var d: drive = drive()
     
@@ -420,9 +588,17 @@ private func driveDetails(_ disk: DADisk, removableState: Bool) -> drive? {
     if d.path == nil {
         return nil
     }
+    if d.mediaName.uppercased() == "EFI" {
+        return nil
+    }
     if d.uuid.isEmpty || d.uuid == "00000000-0000-0000-0000-000000000000" {
         d.uuid = d.BSDName
     }
+    let info = diskInfo(for: d.BSDName)
+    if let mediaName = info?.name, !mediaName.isEmpty {
+        d.mediaName = mediaName
+    }
+    d.volumes = info?.volumes
     
     return d
 }
@@ -440,6 +616,11 @@ public class ProcessReader: Reader<[Disk_process]> {
         get { self.queue.sync { self._list } }
         set { self.queue.sync { self._list = newValue } }
     }
+    private var _lastActive: [Int32: Date] = [:]
+    private var lastActive: [Int32: Date] {
+        get { self.queue.sync { self._lastActive } }
+        set { self.queue.sync { self._lastActive = newValue } }
+    }
     
     private var numberOfProcesses: Int {
         Store.shared.int(key: "\(ModuleType.disk.stringValue)_processes", defaultValue: 5)
@@ -455,7 +636,10 @@ public class ProcessReader: Reader<[Disk_process]> {
         guard self.numberOfProcesses != 0, let output = processList(path: "/bin/ps", arguments: ["-Aceo pid,comm", "-r"]) else { return }
         
         var snapshot = self.list
+        var times = self.lastActive
+        let date = Date()
         var processes: [Disk_process] = []
+        var activePIDs = Set<Int32>()
         output.enumerateLines { (line, _) in
             let str = line.trimmingCharacters(in: .whitespaces)
             let pidFind = str.findAndCrop(pattern: "^\\d+")
@@ -478,17 +662,22 @@ public class ProcessReader: Reader<[Disk_process]> {
             }
             
             if let v = snapshot[pid] {
-                let read = bytesRead - v.read
-                let write = bytesWritten - v.write
-                if read != 0 || write != 0 {
-                    processes.append(Disk_process(pid: Int(pid), name: name, read: read, write: write))
+                let read = max(0, bytesRead - v.read)
+                let write = max(0, bytesWritten - v.write)
+                if read > 0 || write > 0 {
+                    times[pid] = date
+                } else if times[pid] == nil {
+                    times[pid] = .distantPast
                 }
+                activePIDs.insert(pid)
+                processes.append(Disk_process(pid: Int(pid), name: name, read: read, write: write))
             }
             
             snapshot[pid]?.read = bytesRead
             snapshot[pid]?.write = bytesWritten
         }
         self.list = snapshot
+        self.lastActive = times.filter { activePIDs.contains($0.key) }
         
         processes.sort {
             let firstMax = max($0.read, $0.write)
@@ -496,6 +685,17 @@ public class ProcessReader: Reader<[Disk_process]> {
             let firstMin = min($0.read, $0.write)
             let secondMin = min($1.read, $1.write)
             
+            if firstMax == secondMax && firstMin == secondMin {
+                let firstTime = times[Int32($0.pid)] ?? .distantPast
+                let secondTime = times[Int32($1.pid)] ?? .distantPast
+                if firstTime != secondTime {
+                    return firstTime < secondTime
+                }
+                if $0.name != $1.name {
+                    return $0.name < $1.name
+                }
+                return $0.pid < $1.pid
+            }
             if firstMax == secondMax && firstMin != secondMin { // max values are the same, min not. Sort by min values
                 return firstMin < secondMin
             }

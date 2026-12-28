@@ -368,7 +368,6 @@
 "Disk usage" = "Lemez használat";
 "Total read" = "Összes olvasás"; // gemma4:31b
 "Total written" = "Összesen írt"; // gemma4:31b
-"File system" = "Fájlrendszer"; // gemma4:31b-it-qat
 "Connection type" = "Kapcsolat típusa"; // gemma4:31b-it-qat
 "BSD name" = "BSD név"; // gemma4:31b-it-qat
 "Encrypted" = "Titkosított"; // gemma4:31b-it-qat
@@ -380,6 +379,7 @@
 "Available spare" = "Elérhető tartalék"; // gemma4:31b-it-qat
 "Unsafe shutdowns" = "Nem biztonságos leállítások"; // gemma4:31b-it-qat
 "Media errors" = "Hordozó hibák"; // gemma4:31b-it-qat
+"Bad sectors" = "Hibás szektorok";
 "Threshold" = "Küszöb"; // gemma4:31b-it-qat
 "Spare below threshold" = "Tartalék a küszöb alatt"; // gemma4:31b-it-qat
 "Temperature out of range" = "Hőmérséklet a tartományon kívül"; // gemma4:31b-it-qat
@@ -387,6 +387,7 @@
 "Read-only mode" = "Csak olvasható mód"; // gemma4:31b-it-qat
 "Backup failed" = "A biztonsági mentés nem sikerült"; // gemma4:31b-it-qat
 "All disks" = "Minden lemez"; // qwen3.8:27b
+"Volumes" = "Kötetek";
 "Disk details" = "Lemez részletek"; // qwen3.8:27b
 "Main color" = "Fő szín"; // qwen3.8:27b
 "Read / Write history" = "Olvasás / írás előzmények"; // qwen3.8:27b

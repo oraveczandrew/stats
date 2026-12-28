@@ -368,7 +368,6 @@
 "Disk usage" = "استخدام القرص";
 "Total read" = "إجمالي القراءة";
 "Total written" = "إجمالي الكتابة";
-"File system" = "نظام الملفات"; // gemma4:31b-it-qat
 "Connection type" = "نوع الاتصال"; // gemma4:31b-it-qat
 "BSD name" = "اسم BSD"; // gemma4:31b-it-qat
 "Encrypted" = "مشفر"; // gemma4:31b-it-qat
@@ -380,6 +379,7 @@
 "Available spare" = "الاحتياطي المتوفر"; // gemma4:31b-it-qat
 "Unsafe shutdowns" = "عمليات إيقاف تشغيل غير آمنة"; // gemma4:31b-it-qat
 "Media errors" = "أخطاء الوسائط"; // gemma4:31b-it-qat
+"Bad sectors" = "قطاعات تالفة";
 "Threshold" = "العتبة"; // gemma4:31b-it-qat
 "Spare below threshold" = "الاحتياطي أقل من الحد"; // gemma4:31b-it-qat
 "Temperature out of range" = "درجة الحرارة خارج النطاق"; // gemma4:31b-it-qat
@@ -387,6 +387,7 @@
 "Read-only mode" = "وضع القراءة فقط"; // gemma4:31b-it-qat
 "Backup failed" = "فشل النسخ الاحتياطي"; // gemma4:31b-it-qat
 "All disks" = "جميع الأقراص"; // qwen3.8:27b
+"Volumes" = "وحدات التخزين";
 "Disk details" = "تفاصيل القرص"; // qwen3.8:27b
 "Main color" = "اللون الرئيسي"; // qwen3.8:27b
 "Read / Write history" = "سجل القراءة / الكتابة"; // qwen3.8:27b

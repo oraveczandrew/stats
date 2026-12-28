@@ -368,7 +368,6 @@
 "Disk usage" = "Penggunaan disk"; // translategemma:4b
 "Total read" = "Total dibaca"; // translategemma:4b
 "Total written" = "Total ditulis"; // gemma4:31b
-"File system" = "Sistem berkas"; // gemma4:31b-it-qat
 "Connection type" = "Tipe koneksi"; // gemma4:31b-it-qat
 "BSD name" = "Nama BSD"; // gemma4:31b-it-qat
 "Encrypted" = "Terenkripsi"; // gemma4:31b-it-qat
@@ -380,6 +379,7 @@
 "Available spare" = "Cadangan tersedia"; // gemma4:31b-it-qat
 "Unsafe shutdowns" = "Penutupan tidak aman"; // gemma4:31b-it-qat
 "Media errors" = "Kesalahan media"; // gemma4:31b-it-qat
+"Bad sectors" = "Sektor rusak";
 "Threshold" = "Ambang batas"; // gemma4:31b-it-qat
 "Spare below threshold" = "Cadangan di bawah ambang batas"; // gemma4:31b-it-qat
 "Temperature out of range" = "Suhu di luar rentang"; // gemma4:31b-it-qat
@@ -387,6 +387,7 @@
 "Read-only mode" = "Mode hanya baca"; // gemma4:31b-it-qat
 "Backup failed" = "Pencadangan gagal"; // gemma4:31b-it-qat
 "All disks" = "Semua disk"; // qwen3.8:27b
+"Volumes" = "Volume";
 "Disk details" = "Detail disk"; // qwen3.8:27b
 "Main color" = "Warna utama"; // qwen3.8:27b
 "Read / Write history" = "Riwayat baca / tulis"; // qwen3.8:27b

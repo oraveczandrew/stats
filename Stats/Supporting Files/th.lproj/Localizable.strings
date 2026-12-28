@@ -368,7 +368,6 @@
 "Disk usage" = "การใช้งานดิสก์"; // gemma4:31b
 "Total read" = "อ่านทั้งหมด"; // gemma4:31b
 "Total written" = "เขียนทั้งหมด"; // gemma4:31b
-"File system" = "ระบบไฟล์"; // gemma4:31b-it-qat
 "Connection type" = "ประเภทการเชื่อมต่อ"; // gemma4:31b-it-qat
 "BSD name" = "ชื่อ BSD"; // gemma4:31b-it-qat
 "Encrypted" = "เข้ารหัสแล้ว"; // gemma4:31b-it-qat
@@ -380,6 +379,7 @@
 "Available spare" = "สำรองที่พร้อมใช้งาน"; // gemma4:31b-it-qat
 "Unsafe shutdowns" = "การปิดเครื่องที่ไม่ปลอดภัย"; // gemma4:31b-it-qat
 "Media errors" = "ข้อผิดพลาดของสื่อ"; // gemma4:31b-it-qat
+"Bad sectors" = "เซกเตอร์เสีย";
 "Threshold" = "เกณฑ์"; // gemma4:31b-it-qat
 "Spare below threshold" = "ส่วนสำรองต่ำกว่าเกณฑ์"; // gemma4:31b-it-qat
 "Temperature out of range" = "อุณหภูมินอกช่วง"; // gemma4:31b-it-qat
@@ -387,6 +387,7 @@
 "Read-only mode" = "โหมดอ่านอย่างเดียว"; // gemma4:31b-it-qat
 "Backup failed" = "การสำรองข้อมูลล้มเหลว"; // gemma4:31b-it-qat
 "All disks" = "ดิสก์ทั้งหมด"; // qwen3.8:27b
+"Volumes" = "โวลุ่ม";
 "Disk details" = "รายละเอียดดิสก์"; // qwen3.8:27b
 "Main color" = "สีหลัก"; // qwen3.8:27b
 "Read / Write history" = "ประวัติการอ่าน / เขียน"; // qwen3.8:27b

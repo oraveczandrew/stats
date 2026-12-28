@@ -368,7 +368,6 @@
 "Disk usage" = "Disk usage";
 "Total read" = "Total read";
 "Total written" = "Total written";
-"File system" = "File system";
 "Connection type" = "Connection type";
 "BSD name" = "BSD name";
 "Encrypted" = "Encrypted";
@@ -380,6 +379,7 @@
 "Available spare" = "Available spare";
 "Unsafe shutdowns" = "Unsafe shutdowns";
 "Media errors" = "Media errors";
+"Bad sectors" = "Bad sectors";
 "Threshold" = "Threshold";
 "Spare below threshold" = "Spare below threshold";
 "Temperature out of range" = "Temperature out of range";
@@ -387,6 +387,7 @@
 "Read-only mode" = "Read-only mode";
 "Backup failed" = "Backup failed";
 "All disks" = "All disks";
+"Volumes" = "Volumes";
 "Disk details" = "Disk details";
 "Main color" = "Main color";
 "Read / Write history" = "Read / Write history";

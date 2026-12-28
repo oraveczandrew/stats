@@ -368,7 +368,6 @@
 "Disk usage" = "Kettakasutus";
 "Total read" = "Kokku lugemisi";
 "Total written" = "Kokku kirjutatud";
-"File system" = "Failisüsteem"; // gemma4:31b-it-qat
 "Connection type" = "Ühenduse tüüp"; // gemma4:31b-it-qat
 "BSD name" = "BSD nimi"; // gemma4:31b-it-qat
 "Encrypted" = "Krüpteeritud"; // gemma4:31b-it-qat
@@ -380,6 +379,7 @@
 "Available spare" = "Saadav reserv"; // gemma4:31b-it-qat
 "Unsafe shutdowns" = "Ebaohutud väljalülitused"; // gemma4:31b-it-qat
 "Media errors" = "Meediavigad"; // gemma4:31b-it-qat
+"Bad sectors" = "Halbsektorid";
 "Threshold" = "Lävus"; // gemma4:31b-it-qat
 "Spare below threshold" = "Varu allpool lävendi"; // gemma4:31b-it-qat
 "Temperature out of range" = "Temperatuur väljas diapazoonist"; // gemma4:31b-it-qat
@@ -387,6 +387,7 @@
 "Read-only mode" = "Ainult lugemise režiim"; // gemma4:31b-it-qat
 "Backup failed" = "Varundamine ei õnnestunud"; // gemma4:31b-it-qat
 "All disks" = "Kõik kettad"; // qwen3.8:27b
+"Volumes" = "Köited";
 "Disk details" = "Ketta üksikasjad"; // qwen3.8:27b
 "Main color" = "Peamine värv"; // qwen3.8:27b
 "Read / Write history" = "Lugemise / kirjutamise ajalugu"; // qwen3.8:27b

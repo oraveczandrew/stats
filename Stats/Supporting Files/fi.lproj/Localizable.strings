@@ -368,7 +368,6 @@
 "Disk usage" = "Levyn käyttö";
 "Total read" = "Luettu yhteensä";
 "Total written" = "Kirjoitettu yhteensä";
-"File system" = "Tiedostojärjestelmä"; // gemma4:31b-it-qat
 "Connection type" = "Yhteystyyppi"; // gemma4:31b-it-qat
 "BSD name" = "BSD-nimi"; // gemma4:31b-it-qat
 "Encrypted" = "Salattu"; // gemma4:31b-it-qat
@@ -380,6 +379,7 @@
 "Available spare" = "Vapaa reservi"; // gemma4:31b-it-qat
 "Unsafe shutdowns" = "Turvattomat sammutukset"; // gemma4:31b-it-qat
 "Media errors" = "Median virheet"; // gemma4:31b-it-qat
+"Bad sectors" = "Huonot sektorit";
 "Threshold" = "Kynnys"; // gemma4:31b-it-qat
 "Spare below threshold" = "Reservi alle kynnyksen"; // gemma4:31b-it-qat
 "Temperature out of range" = "Lämpötila alueen ulkopuolella"; // gemma4:31b-it-qat
@@ -387,6 +387,7 @@
 "Read-only mode" = "Vain luku -tila"; // gemma4:31b-it-qat
 "Backup failed" = "Varmuuskopiointi epäonnistui"; // gemma4:31b-it-qat
 "All disks" = "Kaikki levyt"; // qwen3.8:27b
+"Volumes" = "Taltiot";
 "Disk details" = "Levytiedot"; // qwen3.8:27b
 "Main color" = "Pääväri"; // qwen3.8:27b
 "Read / Write history" = "Luku / kirjoitushistoria"; // qwen3.8:27b

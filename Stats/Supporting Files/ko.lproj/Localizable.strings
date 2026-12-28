@@ -368,7 +368,6 @@
 "Disk usage" = "디스크 사용량";
 "Total read" = "총 읽기";
 "Total written" = "총 쓰기";
-"File system" = "파일 시스템"; // gemma4:31b-it-qat
 "Connection type" = "연결 유형"; // gemma4:31b-it-qat
 "BSD name" = "BSD 이름"; // gemma4:31b-it-qat
 "Encrypted" = "암호화됨"; // gemma4:31b-it-qat
@@ -380,6 +379,7 @@
 "Available spare" = "사용 가능한 여유분"; // gemma4:31b-it-qat
 "Unsafe shutdowns" = "비정상 종료"; // gemma4:31b-it-qat
 "Media errors" = "미디어 오류"; // gemma4:31b-it-qat
+"Bad sectors" = "불량 섹터";
 "Threshold" = "임계값"; // gemma4:31b-it-qat
 "Spare below threshold" = "여유분 임계값 미만"; // gemma4:31b-it-qat
 "Temperature out of range" = "온도 범위 벗어남"; // gemma4:31b-it-qat
@@ -387,6 +387,7 @@
 "Read-only mode" = "읽기 전용 모드"; // gemma4:31b-it-qat
 "Backup failed" = "백업 실패"; // gemma4:31b-it-qat
 "All disks" = "모든 디스크"; // qwen3.8:27b
+"Volumes" = "볼륨";
 "Disk details" = "디스크 세부 정보"; // qwen3.8:27b
 "Main color" = "주 색상"; // qwen3.8:27b
 "Read / Write history" = "읽기 / 쓰기 기록"; // qwen3.8:27b

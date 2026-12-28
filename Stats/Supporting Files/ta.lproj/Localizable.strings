@@ -368,7 +368,6 @@
 "Disk usage" = "வட்டு பயன்பாடு";
 "Total read" = "மொத்த படிப்பு";
 "Total written" = "மொத்த எழுதுதல்";
-"File system" = "கோப்பு முறை";
 "Connection type" = "இணைப்பு வகை";
 "BSD name" = "BSD பெயர்";
 "Encrypted" = "மறைகுறியாக்கப்பட்ட";
@@ -380,6 +379,7 @@
 "Available spare" = "கிடைக்கும் இடைமாற்று";
 "Unsafe shutdowns" = "பாதுகாப்பற்ற முடக்கங்கள்";
 "Media errors" = "மீடியா பிழைகள்";
+"Bad sectors" = "கெட்ட செக்டர்கள்";
 "Threshold" = "வரம்பு";
 "Spare below threshold" = "இடைமாற்று வரம்பிற்குக் கீழே";
 "Temperature out of range" = "வெப்பநிலை வரம்பிற்கு வெளியே";
@@ -387,6 +387,7 @@
 "Read-only mode" = "வாசிப்பு மட்டும் முறை";
 "Backup failed" = "காப்புப்பிரதி தோல்வி";
 "All disks" = "அனைத்து வட்டுகள்"; // qwen3.8:27b
+"Volumes" = "தொகுதிகள்";
 "Disk details" = "டிஸ்க் விவரங்கள்"; // qwen3.8:27b
 "Main color" = "முதன்மை வண்ணம்"; // qwen3.8:27b
 "Read / Write history" = "படிப்பு / எழுத்து வரலாறு"; // qwen3.8:27b

@@ -368,7 +368,6 @@
 "Disk usage" = "Използване на диска"; // gemma4:31b
 "Total read" = "Общо прочитано"; // gemma4:31b
 "Total written" = "Общо записано"; // gemma4:31b
-"File system" = "Файлова система"; // gemma4:31b-it-qat
 "Connection type" = "Тип връзка"; // gemma4:31b-it-qat
 "BSD name" = "BSD име"; // gemma4:31b-it-qat
 "Encrypted" = "Криптиран"; // gemma4:31b-it-qat
@@ -380,6 +379,7 @@
 "Available spare" = "Наличен резерв"; // gemma4:31b-it-qat
 "Unsafe shutdowns" = "Небезопасни изключвания"; // gemma4:31b-it-qat
 "Media errors" = "Грешки на носителя"; // gemma4:31b-it-qat
+"Bad sectors" = "Лоши сектори";
 "Threshold" = "Праг"; // gemma4:31b-it-qat
 "Spare below threshold" = "Запас под прага"; // gemma4:31b-it-qat
 "Temperature out of range" = "Температура извън обхвата"; // gemma4:31b-it-qat
@@ -387,6 +387,7 @@
 "Read-only mode" = "Режим само за четене"; // gemma4:31b-it-qat
 "Backup failed" = "Резервното копиране се провали"; // gemma4:31b-it-qat
 "All disks" = "Всички дискове"; // qwen3.8:27b
+"Volumes" = "Томове";
 "Disk details" = "Детайли за диска"; // qwen3.8:27b
 "Main color" = "Основен цвят"; // qwen3.8:27b
 "Read / Write history" = "История на четене / запис"; // qwen3.8:27b

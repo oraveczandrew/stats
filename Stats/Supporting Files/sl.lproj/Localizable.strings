@@ -368,7 +368,6 @@
 "Disk usage" = "Uporaba diska";
 "Total read" = "Skupaj prebrano";
 "Total written" = "Skupaj zapisano";
-"File system" = "Datotečni sistem"; // gemma4:31b-it-qat
 "Connection type" = "Vrsta povezave"; // gemma4:31b-it-qat
 "BSD name" = "BSD ime"; // gemma4:31b-it-qat
 "Encrypted" = "Šifrirano"; // gemma4:31b-it-qat
@@ -380,6 +379,7 @@
 "Available spare" = "Razpoložljiva rezerva"; // gemma4:31b-it-qat
 "Unsafe shutdowns" = "Nevarne izključitve"; // gemma4:31b-it-qat
 "Media errors" = "Napake nosilca"; // gemma4:31b-it-qat
+"Bad sectors" = "Slabi sektorji";
 "Threshold" = "Prag"; // gemma4:31b-it-qat
 "Spare below threshold" = "Rezerve pod pragom"; // gemma4:31b-it-qat
 "Temperature out of range" = "Temperatura izven razpona"; // gemma4:31b-it-qat
@@ -387,6 +387,7 @@
 "Read-only mode" = "Način samo za branje"; // gemma4:31b-it-qat
 "Backup failed" = "Varnostno kopiranje ni uspelo"; // gemma4:31b-it-qat
 "All disks" = "Vsi diski"; // qwen3.8:27b
+"Volumes" = "Vsebniki";
 "Disk details" = "Podrobnosti diska"; // qwen3.8:27b
 "Main color" = "Glavna barva"; // qwen3.8:27b
 "Read / Write history" = "Zgodovina branja / pisanja"; // qwen3.8:27b

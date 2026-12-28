@@ -368,7 +368,6 @@
 "Disk usage" = "磁碟使用量";
 "Total read" = "總讀取";
 "Total written" = "總寫入";
-"File system" = "檔案系統"; // gemma4:31b-it-qat
 "Connection type" = "連線類型"; // gemma4:31b-it-qat
 "BSD name" = "BSD 名稱"; // gemma4:31b-it-qat
 "Encrypted" = "已加密"; // gemma4:31b-it-qat
@@ -380,6 +379,7 @@
 "Available spare" = "可用預留"; // gemma4:31b-it-qat
 "Unsafe shutdowns" = "非正常關機"; // gemma4:31b-it-qat
 "Media errors" = "媒體錯誤"; // gemma4:31b-it-qat
+"Bad sectors" = "壞軌";
 "Threshold" = "閾值"; // gemma4:31b-it-qat
 "Spare below threshold" = "預留低於閾值"; // gemma4:31b-it-qat
 "Temperature out of range" = "溫度超出範圍"; // gemma4:31b-it-qat
@@ -387,6 +387,7 @@
 "Read-only mode" = "唯讀模式"; // gemma4:31b-it-qat
 "Backup failed" = "備份失敗"; // gemma4:31b-it-qat
 "All disks" = "所有磁碟"; // qwen3.8:27b
+"Volumes" = "卷宗";
 "Disk details" = "磁碟詳細資訊"; // qwen3.8:27b
 "Main color" = "主要色彩"; // qwen3.8:27b
 "Read / Write history" = "讀取 / 寫入歷史記錄"; // qwen3.8:27b

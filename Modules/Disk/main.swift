@@ -20,6 +20,14 @@ public struct stats: Codable {
     var writeBytes: Int64 = 0
 }
 
+public struct volume: Codable {
+    var name: String = ""
+    var bsdName: String = ""
+    var size: Int64 = 0
+    var used: Int64 = 0
+    var fileSystem: String = ""
+}
+
 public struct smart_t: Codable {
     var temperature: Int = 0
     var life: Int = 0
@@ -64,6 +72,7 @@ public struct drive: Codable {
     
     var activity: stats = stats()
     var smart: smart_t? = nil
+    var volumes: [volume]? = nil
     
     public var percentage: Double {
         let total = self.size
@@ -171,6 +180,13 @@ public class Disks: Codable, RemoteType, HistoryValues {
     
     func updateSMARTData(_ idx: Int, smart: smart_t?) {
         self.array[idx].smart = smart
+    }
+    
+    func updateInfoData(_ idx: Int, mediaName: String?, volumes: [volume]?) {
+        if let mediaName, !mediaName.isEmpty {
+            self.array[idx].mediaName = mediaName
+        }
+        self.array[idx].volumes = volumes
     }
     
     public func remote() -> String? {

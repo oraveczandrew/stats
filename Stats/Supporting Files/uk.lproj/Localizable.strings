@@ -368,7 +368,6 @@
 "Disk usage" = "Використання диска";
 "Total read" = "Всього прочитано";
 "Total written" = "Всього записано";
-"File system" = "Файлова система";
 "Connection type" = "Тип підключення";
 "BSD name" = "Назва BSD";
 "Encrypted" = "Шифрування";
@@ -380,6 +379,7 @@
 "Available spare" = "Доступний резерв";
 "Unsafe shutdowns" = "Небезпечні вимкнення";
 "Media errors" = "Помилки медіа";
+"Bad sectors" = "Погані сектори";
 "Threshold" = "Поріг";
 "Spare below threshold" = "Резерв нижче порогу";
 "Temperature out of range" = "Температура поза межами допустимого діапазону";
@@ -387,6 +387,7 @@
 "Read-only mode" = "Режим лише для читання";
 "Backup failed" = "Не вдалося створити резервну копію";
 "All disks" = "Усі диски"; // qwen3.8:27b
+"Volumes" = "Томи";
 "Disk details" = "Деталі диска"; // qwen3.8:27b
 "Main color" = "Основний колір"; // qwen3.8:27b
 "Read / Write history" = "Історія читання / запису"; // qwen3.8:27b
