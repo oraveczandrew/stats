@@ -26,7 +26,7 @@ extension CWPHYMode: @retroactive CustomStringConvertible {
         case .mode11n:  return "802.11n"
         case .mode11ax: return "802.11ax"
         case .modeNone: return "none"
-        @unknown default: return "unknown"
+        default: return self.rawValue == 7 ? "802.11be" : "unknown"
         }
     }
 }
