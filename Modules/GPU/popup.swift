@@ -144,7 +144,6 @@ internal class Popup: PopupWrapper {
         view.alignment = .centerX
         view.spacing = Constants.Popup.spacing
         
-        let separator = separatorView(localizedString("Usage history"), width: self.frame.width)
         let chart = LineChartView(scale: self.lineChartScale, fixedScale: self.lineChartFixedScale, history: self.chartHistory)
         self.chart = chart
         
@@ -155,12 +154,10 @@ internal class Popup: PopupWrapper {
         }
         self.memoryChart = memoryChart
         
-        view.addArrangedSubview(separator)
         view.addArrangedSubview(chart)
         view.addArrangedSubview(memorySeparator)
         view.addArrangedSubview(memoryChart)
         NSLayoutConstraint.activate([
-            separator.widthAnchor.constraint(equalTo: view.widthAnchor),
             chart.widthAnchor.constraint(equalTo: view.widthAnchor, constant: -2),
             chart.heightAnchor.constraint(equalToConstant: self.chartHeight),
             memorySeparator.widthAnchor.constraint(equalTo: view.widthAnchor),

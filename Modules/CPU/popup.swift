@@ -16,7 +16,7 @@ internal class Popup: PopupWrapper {
     private let chartHistory = LineChartData(capacity: 180)
     private var detailsHeight: CGFloat {
         get {
-            var count: CGFloat = isARM ? 3 : 5
+            var count: CGFloat = isARM ? 4 : 6
             if SystemKit.shared.device.info.cpu?.eCores != nil {
                 count += 1
             }
@@ -66,8 +66,6 @@ internal class Popup: PopupWrapper {
     private var sliderView: NSView? = nil
     
     private var lineChart: LineChartView? = nil
-    private var columnChart: ColumnChartView? = nil
-    private var circle: PieChartView? = nil
     
     private let processCache = PopupCache<[TopProcess]>()
     private let loadCache = PopupCache<CPU_Load>()
@@ -142,10 +140,8 @@ internal class Popup: PopupWrapper {
     }
     
     public override func loadContent() {
-        self.addSection(self.initDashboard())
         self.addSection(self.initChart())
         self.addSection(self.initDetails())
-        self.addSection(self.initFrequency())
         self.addSection(self.initAverage())
         self.addSection(self.initProcesses())
         
@@ -182,8 +178,6 @@ internal class Popup: PopupWrapper {
         self.pCoresColorView = nil
         self.sCoresColorView = nil
         self.lineChart = nil
-        self.columnChart = nil
-        self.circle = nil
         self.processes = nil
         self.processesView = nil
     }
@@ -209,20 +203,18 @@ internal class Popup: PopupWrapper {
     // MARK: - Views
     
     private func initDashboard() -> NSView {
-        let view: NSStackView = NSStackView(frame: NSRect(x: 0, y: 0, width: self.frame.width, height: Constants.Popup.dashboardHeight))
+        let dashboardHeight: CGFloat = 44
+        let view: NSStackView = NSStackView(frame: NSRect(x: 0, y: 0, width: self.frame.width, height: dashboardHeight))
         view.heightAnchor.constraint(equalToConstant: view.bounds.height).isActive = true
         view.orientation = .horizontal
         view.distribution = .fillEqually
         view.spacing = Constants.Popup.margins
         view.edgeInsets = .init(top: Constants.Popup.margins, left: Constants.Popup.margins, bottom: Constants.Popup.margins, right: Constants.Popup.margins)
         
-        let chart = PieChartView(drawValue: true, lineWidth: 10)
-        chart.toolTip = localizedString("CPU usage")
-        self.circle = chart
-        
         let details = NSStackView()
-        details.orientation = .vertical
-        details.alignment = .leading
+        details.orientation = .horizontal
+        details.alignment = .centerY
+        details.distribution = .fillEqually
         details.spacing = Constants.Popup.spacing*2
         
         let temperature = PopupDashboardDetailsRow(
@@ -237,18 +229,9 @@ internal class Popup: PopupWrapper {
         )
         frequency.isHidden = true
         self.frequencyRow = frequency
-        let uptime = PopupDashboardDetailsRow(
-            icon: "clock",
-            title: localizedString("Uptime"),
-            dafaultValue: self.uptimeValue
-        )
-        self.uptimeField = uptime.valueView
-        
         details.addArrangedSubview(temperature)
         details.addArrangedSubview(frequency)
-        details.addArrangedSubview(uptime)
         
-        view.addArrangedSubview(chart)
         view.addArrangedSubview(details)
         
         return view
@@ -260,29 +243,11 @@ internal class Popup: PopupWrapper {
         view.alignment = .centerX
         view.spacing = Constants.Popup.spacing
         
-        let separator = separatorView(localizedString("Usage history"), origin: NSPoint(x: 0, y: 0), width: self.frame.width)
-        view.addArrangedSubview(separator)
-        separator.widthAnchor.constraint(equalTo: view.widthAnchor).isActive = true
-        
         let lineChart = LineChartView(color: self.chartColor, scale: self.lineChartScale, fixedScale: self.lineChartFixedScale, history: self.chartHistory)
         view.addArrangedSubview(lineChart)
         lineChart.widthAnchor.constraint(equalTo: view.widthAnchor, constant: -2).isActive = true
         lineChart.heightAnchor.constraint(equalToConstant: 70).isActive = true
         self.lineChart = lineChart
-        
-        if let cores = SystemKit.shared.device.info.cpu?.logicalCores {
-            let inset = Constants.Popup.spacing
-            let chart = ColumnChartView(num: Int(cores))
-            view.addArrangedSubview(chart)
-            
-            view.setCustomSpacing(view.spacing + inset, after: lineChart)
-            view.edgeInsets.bottom = inset
-            
-            chart.widthAnchor.constraint(equalTo: view.widthAnchor, constant: -2 * inset).isActive = true
-            chart.heightAnchor.constraint(equalToConstant: 50 - 2 * inset).isActive = true
-            
-            self.columnChart = chart
-        }
         
         return view
     }
@@ -306,6 +271,7 @@ internal class Popup: PopupWrapper {
             self.shedulerLimitField = popupRow(container, title: "\(localizedString("Scheduler limit")):", value: "").1
             self.speedLimitField = popupRow(container, title: "\(localizedString("Speed limit")):", value: "").1
         }
+        self.uptimeField = popupRow(container, title: "\(localizedString("Uptime")):", value: self.uptimeValue).1
         
         if SystemKit.shared.device.info.cpu?.eCores != nil {
             (self.eCoresColorView, _, self.eCoresField) = popupWithColorRow(container, color: self.eCoresColor, title: "\(localizedString("Efficiency cores")):", value: "")
@@ -350,20 +316,18 @@ internal class Popup: PopupWrapper {
     }
     
     private func initAverage() -> NSView {
-        let view = NSStackView()
+        let view = NSStackView(frame: NSRect(x: 0, y: 0, width: self.frame.width, height: 0))
         view.orientation = .vertical
-        view.spacing = Constants.Popup.spacing
+        view.alignment = .width
+        view.spacing = 0
         
         let separator = separatorView(localizedString("Average load"), width: self.frame.width)
         view.addArrangedSubview(separator)
         separator.widthAnchor.constraint(equalTo: view.widthAnchor).isActive = true
         
-        let blocks = PopupValuesBlocks()
-        self.average1Field = blocks.addBlock(title: localizedString("1 minute"))
-        self.average5Field = blocks.addBlock(title: localizedString("5 minutes"))
-        self.average15Field = blocks.addBlock(title: localizedString("15 minutes"))
-        view.addArrangedSubview(blocks)
-        blocks.widthAnchor.constraint(equalTo: view.widthAnchor).isActive = true
+        self.average1Field = popupRow(view, title: "\(localizedString("1 minute")):", value: "").1
+        self.average5Field = popupRow(view, title: "\(localizedString("5 minutes")):", value: "").1
+        self.average15Field = popupRow(view, title: "\(localizedString("15 minutes")):", value: "").1
         
         return view
     }
@@ -410,15 +374,6 @@ internal class Popup: PopupWrapper {
         self.userField?.stringValue = "\(Int(value.userLoad.rounded(toPlaces: 2) * 100))%"
         self.idleField?.stringValue = "\(Int(value.idleLoad.rounded(toPlaces: 2) * 100))%"
         
-        self.circle?.toolTip = "\(localizedString("CPU usage")): \(Int(value.totalUsage.rounded(toPlaces: 2) * 100))%"
-        self.circle?.setValue(value.totalUsage)
-        self.circle?.setSegments([
-            ColorValue(value.systemLoad, color: self.systemColor),
-            ColorValue(value.userLoad, color: self.userColor)
-        ])
-        self.circle?.setNonActiveSegmentColor(self.idleColor)
-        self.circle?.display()
-        
         if let field = self.eCoresField, let usage = value.usageECores {
             field.stringValue = "\(Int(usage * 100))%"
         }
@@ -428,21 +383,6 @@ internal class Popup: PopupWrapper {
         if let field = self.sCoresField, let usage = value.usageSCores {
             field.stringValue = "\(Int(usage * 100))%"
         }
-        
-        var usagePerCore: [ColorValue] = []
-        if let cores = SystemKit.shared.device.info.cpu?.cores, !cores.isEmpty {
-            for i in 0..<value.usagePerCore.count {
-                let core = cores.first(where: { $0.id == i })
-                let color = core?.type == .efficiency ? self.eCoresColor : core?.type == .super ? self.sCoresColor : self.pCoresColor
-                usagePerCore.append(ColorValue(value.usagePerCore[i], color: color))
-            }
-        } else {
-            for i in 0..<value.usagePerCore.count {
-                usagePerCore.append(ColorValue(value.usagePerCore[i], color: NSColor.systemBlue))
-            }
-        }
-        self.columnChart?.setValues(usagePerCore)
-        self.columnChart?.display()
         
         self.lineChart?.display()
     }

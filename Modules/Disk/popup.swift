@@ -16,7 +16,6 @@ internal class Popup: PopupWrapper {
     private var driveHistories: [String: NetworkChartData] = [:]
     private var chartHistory: Int = 180
     private var mainColorState: SColor = .secondBlue
-    private var mainColor: NSColor { self.mainColorState.additional as? NSColor ?? NSColor.systemBlue }
     private var readColorState: SColor = .secondBlue
     private var readColor: NSColor { self.readColorState.additional as? NSColor ?? NSColor.systemBlue }
     private var writeColorState: SColor = .secondRed
@@ -28,8 +27,6 @@ internal class Popup: PopupWrapper {
     private var speedUnit: String {
         networkSpeedUnit(from: Store.shared.string(key: "\(self.title)_speedUnit", defaultValue: NetworkSpeedUnitAuto)).key
     }
-    
-    private weak var circle: PieChartView?
     
     private weak var freeField: NSTextField?
     private weak var usedField: NSTextField?
@@ -118,21 +115,38 @@ internal class Popup: PopupWrapper {
     // MARK: - Views
     
     private func initDashboard() -> NSView {
-        let view: NSStackView = NSStackView(frame: NSRect(x: 0, y: 0, width: self.frame.width, height: Constants.Popup.dashboardHeight))
+        let dashboardHeight: CGFloat = 72
+        let view: NSStackView = NSStackView(frame: NSRect(x: 0, y: 0, width: self.frame.width, height: dashboardHeight))
         view.heightAnchor.constraint(equalToConstant: view.bounds.height).isActive = true
         view.orientation = .horizontal
         view.distribution = .fillEqually
         view.spacing = Constants.Popup.margins
         view.edgeInsets = .init(top: Constants.Popup.margins, left: Constants.Popup.margins, bottom: Constants.Popup.margins, right: Constants.Popup.margins)
         
-        let chart = PieChartView(drawValue: true, lineWidth: 10)
-        chart.toolTip = localizedString("Disk usage")
-        self.circle = chart
+        let readWrite = NSStackView()
+        readWrite.orientation = .vertical
+        readWrite.alignment = .leading
+        readWrite.spacing = 1
         
-        let details = NSStackView()
-        details.orientation = .vertical
-        details.alignment = .leading
-        details.spacing = 1
+        let read = PopupDashboardDetailsRow(
+            icon: "arrow.down",
+            title: localizedString("Read"),
+            dafaultValue: "n/a"
+        )
+        self.readField = read.valueView
+        let write = PopupDashboardDetailsRow(
+            icon: "arrow.up",
+            title: localizedString("Write"),
+            dafaultValue: "n/a"
+        )
+        self.writeField = write.valueView
+        readWrite.addArrangedSubview(read)
+        readWrite.addArrangedSubview(write)
+        
+        let freeUsed = NSStackView()
+        freeUsed.orientation = .vertical
+        freeUsed.alignment = .leading
+        freeUsed.spacing = 1
         
         let free = PopupDashboardDetailsRow(
             icon: "circle",
@@ -146,45 +160,34 @@ internal class Popup: PopupWrapper {
             dafaultValue: "n/a"
         )
         self.usedField = used.valueView
-        let read = PopupDashboardDetailsRow(
-            icon: "arrow.down",
-            title: localizedString("Read"),
-            dafaultValue: "n/a"
-        )
-        self.readField = read.valueView
-        let write = PopupDashboardDetailsRow(
-            icon: "arrow.up",
-            title: localizedString("Write"),
-            dafaultValue: "n/a"
-        )
-        self.writeField = write.valueView
+        freeUsed.addArrangedSubview(free)
+        freeUsed.addArrangedSubview(used)
         
-        details.addArrangedSubview(free)
-        details.addArrangedSubview(used)
-        details.addArrangedSubview(write)
-        details.addArrangedSubview(read)
+        let details = NSStackView()
+        details.orientation = .horizontal
+        details.alignment = .centerY
+        details.distribution = .fillEqually
+        details.spacing = Constants.Popup.margins
+        details.addArrangedSubview(readWrite)
+        details.addArrangedSubview(freeUsed)
         
-        view.addArrangedSubview(chart)
         view.addArrangedSubview(details)
         
         return view
     }
     
     private func initChart() -> NSView {
-        let view: NSView = NSView(frame: NSRect(x: 0, y: 0, width: self.frame.width, height: 90 + Constants.Popup.separatorHeight))
+        let view: NSView = NSView(frame: NSRect(x: 0, y: 0, width: self.frame.width, height: 90))
         view.heightAnchor.constraint(equalToConstant: view.bounds.height).isActive = true
         
-        let separator = separatorView(localizedString("Usage history"), origin: NSPoint(x: 0, y: 90), width: self.frame.width)
-        
         let chart = NetworkChartView(
-            frame: NSRect(x: 0, y: 1, width: view.frame.width, height: separator.frame.origin.y - 2),
+            frame: NSRect(x: 0, y: 1, width: view.frame.width, height: view.frame.height - 2),
             num: self.chartHistory, reversedOrder: self.reverseOrderState, outColor: self.writeColor, inColor: self.readColor,
             history: self.activityHistory
         )
         self.chart = chart
         view.isHidden = self.mainDiskID == nil
         
-        view.addSubview(separator)
         view.addSubview(chart)
         
         return view
@@ -274,11 +277,6 @@ internal class Popup: PopupWrapper {
             self.details?.update(details: selectedDisk)
         }
         let mainDisk = selectedDisk.flatMap { $0.size > 0 && $0.free >= 0 ? $0 : nil }
-        let percentage = mainDisk?.percentage ?? 0
-        
-        self.circle?.alphaValue = mainDisk == nil ? 0 : 1
-        self.circle?.setValue(percentage)
-        self.circle?.setSegments([ColorValue(percentage, color: self.mainColor)])
         
         self.freeField?.stringValue = mainDisk.map { DiskSize(min($0.free, $0.size)).getReadableMemory() } ?? "n/a"
         self.usedField?.stringValue = mainDisk.map { DiskSize(max($0.size - $0.free, 0)).getReadableMemory() } ?? "n/a"

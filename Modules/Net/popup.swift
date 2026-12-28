@@ -16,11 +16,13 @@ import Kit
 internal class Popup: PopupWrapper {
     private let bandwidthHistory = NetworkChartData(capacity: 180)
     private let connectivityHistory = GridChartData(capacity: 90)
-    private var uploadRow: BandwidthRow? = nil
     private var uploadValue: Int64 = 0
-    
-    private var downloadRow: BandwidthRow? = nil
     private var downloadValue: Int64 = 0
+    
+    private var currentUploadField: ValueField? = nil
+    private var currentDownloadField: ValueField? = nil
+    private var currentUploadColorView: NSView? = nil
+    private var currentDownloadColorView: NSView? = nil
     
     private var downloadColorView: NSView? = nil
     private var uploadColorView: NSView? = nil
@@ -92,6 +94,12 @@ internal class Popup: PopupWrapper {
     private var numberOfProcesses: Int {
         Store.shared.int(key: "\(self.title)_processes", defaultValue: 8)
     }
+    private var connectivityEnabled: Bool {
+        if Store.shared.string(key: "\(self.title)_connectivityMode", defaultValue: "http") == "icmp" {
+            return !Store.shared.string(key: "\(self.title)_ICMPHost", defaultValue: "1.1.1.1").isEmpty
+        }
+        return !Store.shared.string(key: "\(self.title)_HTTPHost", defaultValue: "https://captive.apple.com").isEmpty
+    }
     private var processesHeight: CGFloat {
         (22*CGFloat(self.numberOfProcesses)) + (self.numberOfProcesses == 0 ? 0 : Constants.Popup.separatorHeight + 22)
     }
@@ -137,9 +145,13 @@ internal class Popup: PopupWrapper {
     }
     
     public override func loadContent() {
-        self.addSection(self.initDashboard())
+        if self.connectivityEnabled {
+            self.addSection(self.initDashboard())
+        }
         self.addArrangedSubview(self.initChart())
-        self.addArrangedSubview(self.initConnectivityChart())
+        if self.connectivityEnabled {
+            self.addArrangedSubview(self.initConnectivityChart())
+        }
         self.addArrangedSubview(self.initDetails())
         self.addArrangedSubview(self.initInterface())
         self.addArrangedSubview(self.initAddress())
@@ -153,8 +165,10 @@ internal class Popup: PopupWrapper {
     }
     
     public override func unloadContent() {
-        self.uploadRow = nil
-        self.downloadRow = nil
+        self.currentUploadField = nil
+        self.currentDownloadField = nil
+        self.currentUploadColorView = nil
+        self.currentDownloadColorView = nil
         self.downloadColorView = nil
         self.uploadColorView = nil
         self.totalUploadLabel = nil
@@ -204,35 +218,13 @@ internal class Popup: PopupWrapper {
     // MARK: - Views
     
     private func initDashboard() -> NSView {
-        let view: NSStackView = NSStackView(frame: NSRect(x: 0, y: 0, width: self.frame.width, height: Constants.Popup.dashboardHeight))
+        let dashboardHeight: CGFloat = 100
+        let view: NSStackView = NSStackView(frame: NSRect(x: 0, y: 0, width: self.frame.width, height: dashboardHeight))
         view.heightAnchor.constraint(equalToConstant: view.bounds.height).isActive = true
         view.orientation = .horizontal
         view.distribution = .fillEqually
         view.spacing = Constants.Popup.margins
         view.edgeInsets = .init(top: Constants.Popup.margins, left: Constants.Popup.margins, bottom: Constants.Popup.margins, right: Constants.Popup.margins)
-        
-        let speed = NSStackView()
-        speed.orientation = .vertical
-        speed.alignment = .leading
-        speed.spacing = Constants.Popup.margins
-        
-        let upload = BandwidthRow(
-            icon: "arrow.up",
-            title: localizedString("Uploading"),
-            color: self.uploadColor
-        )
-        let download = BandwidthRow(
-            icon: "arrow.down",
-            title: localizedString("Downloading"),
-            color: self.downloadColor
-        )
-        self.uploadRow = upload
-        self.downloadRow = download
-        speed.addArrangedSubview(upload)
-        speed.addArrangedSubview(download)
-        upload.widthAnchor.constraint(equalTo: speed.widthAnchor).isActive = true
-        download.widthAnchor.constraint(equalTo: speed.widthAnchor).isActive = true
-        self.setUploadDownloadFields()
         
         let details = NSStackView()
         details.orientation = .vertical
@@ -262,20 +254,17 @@ internal class Popup: PopupWrapper {
         details.addArrangedSubview(latency)
         details.addArrangedSubview(jitter)
         
-        view.addArrangedSubview(speed)
         view.addArrangedSubview(details)
         
         return view
     }
     
     private func initChart() -> NSView {
-        let view: NSView = NSView(frame: NSRect(x: 0, y: 0, width: self.frame.width, height: 90 + Constants.Popup.separatorHeight))
+        let view: NSView = NSView(frame: NSRect(x: 0, y: 0, width: self.frame.width, height: 90))
         view.heightAnchor.constraint(equalToConstant: view.bounds.height).isActive = true
         
-        let separator = separatorView(localizedString("Usage history"), origin: NSPoint(x: 0, y: 90), width: self.frame.width)
-        
         let chart = NetworkChartView(
-            frame: NSRect(x: 0, y: 1, width: view.frame.width, height: separator.frame.origin.y - 2),
+            frame: NSRect(x: 0, y: 1, width: view.frame.width, height: view.frame.height - 2),
             num: self.chartHistory, reversedOrder: self.reverseOrderState, outColor: self.uploadColor, inColor: self.downloadColor,
             scale: self.chartScale,
             fixedScale: Double(self.chartFixedScaleSize.toBytes(self.chartFixedScale)),
@@ -285,7 +274,6 @@ internal class Popup: PopupWrapper {
         chart.setSpeedUnit(self.speedUnit)
         self.chart = chart
         
-        view.addSubview(separator)
         view.addSubview(chart)
         
         return view
@@ -316,6 +304,15 @@ internal class Popup: PopupWrapper {
                 self?.resetTotalNetworkUsage()
             }
         ))
+        
+        let uploading = popupWithColorRow(view, color: self.uploadColor, title: "\(localizedString("Uploading")):", value: "0")
+        let downloading = popupWithColorRow(view, color: self.downloadColor, title: "\(localizedString("Downloading")):", value: "0")
+        self.currentUploadColorView = uploading.0
+        self.currentUploadField = uploading.2
+        self.currentDownloadColorView = downloading.0
+        self.currentDownloadField = downloading.2
+        
+        self.setUploadDownloadFields()
         
         let totalUpload = popupWithColorRow(view, color: self.uploadColor, title: "\(localizedString("Total upload")):", value: "0")
         let totalDownload = popupWithColorRow(view, color: self.downloadColor, title: "\(localizedString("Total download")):", value: "0")
@@ -805,9 +802,9 @@ internal class Popup: PopupWrapper {
         guard let key = sender.representedObject as? String else { return }
         self.uploadColorState = SColor.fromString(key, defaultValue: self.uploadColorState)
         Store.shared.set(key: "\(self.title)_uploadColor", value: self.uploadColorState.key)
-        self.uploadRow?.setColor(self.uploadColor)
         if let color = self.uploadColorState.additional as? NSColor {
             self.processes?.setColor(1, color)
+            self.currentUploadColorView?.layer?.backgroundColor = color.cgColor
             self.uploadColorView?.layer?.backgroundColor = color.cgColor
             self.chart?.setColors(out: color)
         }
@@ -816,9 +813,9 @@ internal class Popup: PopupWrapper {
         guard let key = sender.representedObject as? String else { return }
         self.downloadColorState = SColor.fromString(key, defaultValue: self.downloadColorState)
         Store.shared.set(key: "\(self.title)_downloadColor", value: self.downloadColorState.key)
-        self.downloadRow?.setColor(self.downloadColor)
         if let color = self.downloadColorState.additional as? NSColor {
             self.processes?.setColor(0, color)
+            self.currentDownloadColorView?.layer?.backgroundColor = color.cgColor
             self.downloadColorView?.layer?.backgroundColor = color.cgColor
             self.chart?.setColors(in: color)
         }
@@ -906,8 +903,8 @@ internal class Popup: PopupWrapper {
         let upload = Units(bytes: self.uploadValue).getReadableTuple(base: self.base, unit: self.speedUnit)
         let download = Units(bytes: self.downloadValue).getReadableTuple(base: self.base, unit: self.speedUnit)
         
-        self.uploadRow?.setSpeed(upload.0, unit: upload.1)
-        self.downloadRow?.setSpeed(download.0, unit: download.1)
+        self.currentUploadField?.stringValue = "\(upload.0) \(upload.1)"
+        self.currentDownloadField?.stringValue = "\(download.0) \(download.1)"
     }
     
     private func setIPv6Value(_ ip: String, field: ValueField, row: NSView) {

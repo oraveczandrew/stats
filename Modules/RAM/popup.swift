@@ -15,8 +15,8 @@ import Kit
 internal class Popup: PopupWrapper {
     private let chartHistory = LineChartData(capacity: 180)
     
-    private let chartHeight: CGFloat = 90 + Constants.Popup.separatorHeight
-    private let detailsHeight: CGFloat = (22*6) + Constants.Popup.separatorHeight + 16
+    private let chartHeight: CGFloat = 90
+    private let detailsHeight: CGFloat = (22*7) + Constants.Popup.separatorHeight + 16
     private let processHeight: CGFloat = 22
     
     private var usageField: NSTextField? = nil
@@ -39,7 +39,6 @@ internal class Popup: PopupWrapper {
     
     private var chart: LineChartView? = nil
     private var bar: BarChartView? = nil
-    private var circle: PieChartView? = nil
     private let processesCache = PopupCache<[TopProcess]>()
     
     private let loadCache = PopupCache<RAM_Usage>()
@@ -93,7 +92,6 @@ internal class Popup: PopupWrapper {
     }
     
     public override func loadContent() {
-        self.addSection(self.initDashboard())
         self.addSection(self.initChart())
         self.addSection(self.initDetails())
         self.addSection(self.initProcesses())
@@ -118,7 +116,6 @@ internal class Popup: PopupWrapper {
         self.freeColorView = nil
         self.chart = nil
         self.bar = nil
-        self.circle = nil
         self.processes = nil
         self.processesView = nil
     }
@@ -139,20 +136,18 @@ internal class Popup: PopupWrapper {
     // MARK: - Views
     
     private func initDashboard() -> NSView {
-        let view: NSStackView = NSStackView(frame: NSRect(x: 0, y: 0, width: self.frame.width, height: Constants.Popup.dashboardHeight))
+        let dashboardHeight: CGFloat = 44
+        let view: NSStackView = NSStackView(frame: NSRect(x: 0, y: 0, width: self.frame.width, height: dashboardHeight))
         view.heightAnchor.constraint(equalToConstant: view.bounds.height).isActive = true
         view.orientation = .horizontal
         view.distribution = .fillEqually
         view.spacing = Constants.Popup.margins
         view.edgeInsets = .init(top: Constants.Popup.margins, left: Constants.Popup.margins, bottom: Constants.Popup.margins, right: Constants.Popup.margins)
         
-        let chart = PieChartView(drawValue: true, lineWidth: 10)
-        chart.toolTip = localizedString("Memory usage")
-        self.circle = chart
-        
         let details = NSStackView()
-        details.orientation = .vertical
-        details.alignment = .leading
+        details.orientation = .horizontal
+        details.alignment = .centerY
+        details.distribution = .fillEqually
         details.spacing = Constants.Popup.spacing*2
         
         let usage = PopupDashboardDetailsRow(
@@ -178,7 +173,6 @@ internal class Popup: PopupWrapper {
         details.addArrangedSubview(pressure)
         details.addArrangedSubview(swap)
         
-        view.addArrangedSubview(chart)
         view.addArrangedSubview(details)
         
         return view
@@ -187,12 +181,10 @@ internal class Popup: PopupWrapper {
     private func initChart() -> NSView  {
         let view: NSView = NSView(frame: NSRect(x: 0, y: 0, width: self.frame.width, height: self.chartHeight))
         view.heightAnchor.constraint(equalToConstant: self.chartHeight).isActive = true
-        let separator = separatorView(localizedString("Usage history"), origin: NSPoint(x: 0, y: self.chartHeight-Constants.Popup.separatorHeight), width: self.frame.width)
-        let chartFrame = NSRect(x: 1, y: 0, width: view.frame.width - 2, height: separator.frame.origin.y)
+        let chartFrame = NSRect(x: 1, y: 0, width: view.frame.width - 2, height: view.frame.height)
         let chart = LineChartView(frame: chartFrame, color: self.chartColor, scale: self.lineChartScale, fixedScale: self.lineChartFixedScale, history: self.chartHistory)
         self.chart = chart
         
-        view.addSubview(separator)
         view.addSubview(chart)
         
         return view
@@ -214,6 +206,7 @@ internal class Popup: PopupWrapper {
         (self.wiredColorView, _, self.wiredField) = popupWithColorRow(container, color: self.wiredColor, title: "\(localizedString("Wired")):", value: "")
         (self.compressedColorView, _, self.compressedField) = popupWithColorRow(container, color: self.compressedColor, title: "\(localizedString("Compressed")):", value: "")
         (self.freeColorView, _, self.freeField) = popupWithColorRow(container, color: self.freeColor.withAlphaComponent(0.5), title: "\(localizedString("Free")):", value: "")
+        self.swapField = popupRow(container, title: "\(localizedString("Swap")):", value: "").1
         self.pressureField = popupRow(container, title: "\(localizedString("Memory pressure")):", value: "").1
         
         view.addSubview(separator)
@@ -273,12 +266,6 @@ internal class Popup: PopupWrapper {
             ColorValue(value.wired/value.total, color: self.wiredColor),
             ColorValue(value.compressed/value.total, color: self.compressedColor)
         ]
-        
-        self.circle?.toolTip = "\(localizedString("Memory usage")): \(Int(value.usage*100))%"
-        self.circle?.setValue(value.usage)
-        self.circle?.setSegments(values)
-        self.circle?.setNonActiveSegmentColor(self.freeColor)
-        self.circle?.display()
         
         self.bar?.setValues(values)
         
