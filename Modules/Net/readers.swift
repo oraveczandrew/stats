@@ -910,7 +910,6 @@ public class ProcessReader: Reader<[Network_Process]> {
         let elapsed = self.previous.map { uptime - $0.uptime } ?? 0
         guard let previous = self.previous, elapsed > 0, elapsed <= interval * 3 else {
             self.previous = (uptime, list)
-            self.callback([])
             return
         }
         

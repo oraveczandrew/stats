@@ -247,17 +247,20 @@ internal class PopupView: NSView {
     
     private let header: HeaderView
     private let body: NSScrollView
+    private let document: NSView = NSView()
     
     override var intrinsicContentSize: CGSize {
         return CGSize(width: self.frame.width, height: self.frame.height)
     }
     private var windowHeight: CGFloat?
     private var containerHeight: CGFloat?
+    private let footerHeight: CGFloat = 30
+    private let footerGap: CGFloat = Constants.Popup.margins
     
     init(frame: NSRect, module: ModuleType) {
         self.header = HeaderView(frame: NSRect(
             x: 0,
-            y: frame.height - Constants.Popup.headerHeight,
+            y: 0,
             width: frame.width,
             height: Constants.Popup.headerHeight
         ), module: module)
@@ -265,7 +268,7 @@ internal class PopupView: NSView {
             x: Constants.Popup.margins,
             y: Constants.Popup.margins,
             width: frame.width - Constants.Popup.margins*2,
-            height: frame.height - self.header.frame.height - Constants.Popup.margins*2
+            height: frame.height - Constants.Popup.margins*2
         ))
         self.windowHeight = NSScreen.main?.visibleFrame.height
         self.containerHeight = self.body.documentView?.frame.height
@@ -291,9 +294,11 @@ internal class PopupView: NSView {
         self.body.hasHorizontalScroller = false
         self.body.autohidesScrollers = true
         self.body.horizontalScrollElasticity = .none
+        self.body.automaticallyAdjustsContentInsets = false
         
+        self.document.addSubview(self.header)
+        self.body.documentView = self.document
         self.addSubview(self.foreground, positioned: .below, relativeTo: .none)
-        self.addSubview(self.header)
         self.addSubview(self.body)
     }
     
@@ -308,14 +313,19 @@ internal class PopupView: NSView {
     fileprivate func setView(_ view: Popup_p?) {
         self.view = view
         
+        if let view {
+            self.document.addSubview(view)
+        }
+        self.layoutDocument(view?.frame.size ?? NSSize(width: Constants.Popup.width, height: 0))
+        
         var isScrollVisible: Bool = false
         var size: NSSize = NSSize(
-            width: (view?.frame.width ?? Constants.Popup.width) + (Constants.Popup.margins*2),
-            height: (view?.frame.height ?? 0) + Constants.Popup.headerHeight + (Constants.Popup.margins*2)
+            width: self.document.frame.width + (Constants.Popup.margins*2),
+            height: self.document.frame.height + Constants.Popup.margins
         )
         
         self.windowHeight = NSScreen.main?.visibleFrame.height // for height recalculate when appear/disappear
-        self.containerHeight = self.body.documentView?.frame.height // for scroll diff calculation
+        self.containerHeight = self.document.frame.height // for scroll diff calculation
         if let screenHeight = NSScreen.main?.visibleFrame.height, size.height > screenHeight {
             size.height = screenHeight - Constants.Widget.height
             isScrollVisible = true
@@ -328,14 +338,20 @@ internal class PopupView: NSView {
         self.foreground.setFrameSize(size)
         self.background.setFrameSize(size)
         self.resizeBody(size, scrollVisible: isScrollVisible)
-        self.header.setFrameOrigin(NSPoint(x: 0, y: size.height - Constants.Popup.headerHeight))
         
         if let view = view {
-            self.body.documentView = view
             view.sizeCallback = { [weak self] size in
                 self?.recalculateHeight(size)
             }
         }
+    }
+    
+    private func layoutDocument(_ contentSize: NSSize) {
+        let width = contentSize.width
+        let docHeight = contentSize.height + self.footerHeight + self.footerGap
+        self.document.frame = NSRect(x: 0, y: 0, width: width, height: docHeight)
+        self.header.frame = NSRect(x: 0, y: 0, width: width, height: self.footerHeight)
+        self.view?.frame.origin = NSPoint(x: 0, y: self.footerHeight + self.footerGap)
     }
     
     fileprivate func setTitle(_ newTitle: String) {
@@ -358,9 +374,8 @@ internal class PopupView: NSView {
             }
         }
         
-        if let documentView = self.body.documentView {
-            documentView.scroll(NSPoint(x: 0, y: documentView.bounds.size.height))
-        }
+        self.body.contentView.scroll(to: NSPoint(x: 0, y: 0))
+        self.body.reflectScrolledClipView(self.body.contentView)
     }
     internal func disappear() {
         self.view?.disappear()
@@ -368,15 +383,16 @@ internal class PopupView: NSView {
     }
     
     private func recalculateHeight(_ size: NSSize) {
+        let h0 = self.containerHeight ?? 0
+        self.layoutDocument(size)
         var isScrollVisible: Bool = false
         var windowSize: NSSize = NSSize(
             width: size.width + (Constants.Popup.margins*2),
-            height: size.height + Constants.Popup.headerHeight + (Constants.Popup.margins*2)
+            height: self.document.frame.height + Constants.Popup.margins
         )
-        let h0 = self.containerHeight ?? 0
         
         self.windowHeight = NSScreen.main?.visibleFrame.height // for height recalculate when appear/disappear
-        self.containerHeight = self.body.documentView?.frame.height // for scroll diff calculation
+        self.containerHeight = self.document.frame.height // for scroll diff calculation
         if let screenHeight = NSScreen.main?.visibleFrame.height, windowSize.height > screenHeight {
             windowSize.height = screenHeight - Constants.Widget.height
             isScrollVisible = true
@@ -389,18 +405,12 @@ internal class PopupView: NSView {
         self.foreground.setFrameSize(windowSize)
         self.background.setFrameSize(windowSize)
         self.resizeBody(windowSize, scrollVisible: isScrollVisible)
-        self.header.setFrameOrigin(NSPoint(
-            x: self.header.frame.origin.x,
-            y: self.body.frame.height + (Constants.Popup.margins*2)
-        ))
         
-        if let documentView = self.body.documentView {
-            let diff = h0 - (self.body.documentView?.frame.height ?? 0)
-            documentView.scroll(NSPoint(
-                x: 0,
-                y: self.body.documentVisibleRect.origin.y - (diff < 0 ? diff : 0)
-            ))
-        }
+        let diff = h0 - self.document.frame.height
+        self.document.scroll(NSPoint(
+            x: 0,
+            y: self.body.documentVisibleRect.origin.y - (diff < 0 ? diff : 0)
+        ))
     }
     
     private func resizeBody(_ windowSize: NSSize, scrollVisible: Bool) {
@@ -408,15 +418,14 @@ internal class PopupView: NSView {
         let isRTL = self.body.userInterfaceLayoutDirection == .rightToLeft
         self.body.frame = NSRect(
             x: Constants.Popup.margins - (isRTL ? offset : 0),
-            y: Constants.Popup.margins,
+            y: 0,
             width: windowSize.width - (Constants.Popup.margins*2) + offset,
-            height: windowSize.height - Constants.Popup.headerHeight - (Constants.Popup.margins*2)
+            height: windowSize.height - Constants.Popup.margins
         )
     }
 }
 
 internal class HeaderView: NSStackView {
-    private var titleView: NSTextField? = nil
     private var activityButton: NSButton?
     private var dragStart: NSEvent?
     
@@ -434,7 +443,8 @@ internal class HeaderView: NSStackView {
         super.init(frame: CGRect(x: frame.origin.x, y: frame.origin.y, width: frame.width, height: frame.height))
         
         self.orientation = .horizontal
-        self.distribution = .gravityAreas
+        self.alignment = .centerY
+        self.distribution = .fill
         self.spacing = 0
         
         let activity = NSButtonWithPadding()
@@ -450,19 +460,6 @@ internal class HeaderView: NSStackView {
         self.activityButton = activity
         self.setupActionButton()
         
-        let title = NSTextField(frame: NSRect(x: 0, y: 0, width: frame.width/2, height: 18))
-        title.isEditable = false
-        title.isSelectable = false
-        title.isBezeled = false
-        title.wantsLayer = true
-        title.textColor = .textColor
-        title.backgroundColor = .clear
-        title.canDrawSubviewsIntoLayer = true
-        title.alignment = .center
-        title.font = NSFont.systemFont(ofSize: 16, weight: .regular)
-        title.stringValue = ""
-        self.titleView = title
-        
         let settings = NSButtonWithPadding()
         settings.frame = CGRect(x: 0, y: 0, width: 24, height: self.frame.height)
         settings.horizontalPadding = activity.frame.height - 24
@@ -477,15 +474,12 @@ internal class HeaderView: NSStackView {
         settings.toolTip = localizedString("Open module")
         settings.focusRingType = .none
         
+        let spacer = NSView()
+        spacer.setContentHuggingPriority(.defaultLow, for: .horizontal)
+        spacer.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         self.addArrangedSubview(activity)
-        self.addArrangedSubview(title)
+        self.addArrangedSubview(spacer)
         self.addArrangedSubview(settings)
-        
-        NSLayoutConstraint.activate([
-            title.widthAnchor.constraint(
-                equalToConstant: self.frame.width - activity.intrinsicContentSize.width - settings.intrinsicContentSize.width
-            )
-        ])
     }
     
     required init?(coder: NSCoder) {
@@ -495,11 +489,7 @@ internal class HeaderView: NSStackView {
     override var mouseDownCanMoveWindow: Bool { false }
     
     override func hitTest(_ point: NSPoint) -> NSView? {
-        let view = super.hitTest(point)
-        if let title = self.titleView, view === title {
-            return self
-        }
-        return view
+        return super.hitTest(point)
     }
     
     override func mouseDown(with event: NSEvent) {
@@ -519,7 +509,6 @@ internal class HeaderView: NSStackView {
     
     fileprivate func setTitle(_ newTitle: String) {
         self.title = newTitle
-        self.titleView?.stringValue = localizedString(newTitle)
     }
     
     private func setupActionButton() {

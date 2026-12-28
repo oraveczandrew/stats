@@ -1523,6 +1523,25 @@ public func showAlert(_ message: String, _ information: String? = nil, _ style: 
     }
 }
 
+public class PopupChartBackgroundView: NSView {
+    public override init(frame frameRect: NSRect) {
+        super.init(frame: frameRect)
+        self.wantsLayer = true
+        self.layer?.cornerRadius = Constants.Popup.radius
+        self.layer?.masksToBounds = true
+    }
+    
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+    
+    public override var wantsUpdateLayer: Bool { true }
+    
+    public override func updateLayer() {
+        self.layer?.backgroundColor = (self.isDarkMode ? NSColor(red: 17/255, green: 17/255, blue: 17/255, alpha: 0.25) : NSColor(red: 245/255, green: 245/255, blue: 245/255, alpha: 1)).cgColor
+    }
+}
+
 var isDarkMode: Bool {
     switch NSAppearance.currentDrawing().name {
     case .darkAqua, .vibrantDark, .accessibilityHighContrastDarkAqua, .accessibilityHighContrastVibrantDark:

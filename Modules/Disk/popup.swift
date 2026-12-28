@@ -180,6 +180,7 @@ internal class Popup: PopupWrapper {
         let chart = NetworkChartView(
             frame: NSRect(x: 0, y: 1, width: view.frame.width, height: view.frame.height - 2),
             num: self.chartHistory, reversedOrder: self.reverseOrderState, outColor: self.writeColor, inColor: self.readColor,
+            animation: false,
             history: self.activityHistory
         )
         self.chart = chart
@@ -776,7 +777,7 @@ internal class ChartView: NSStackView {
             y: 1,
             width: self.frame.width - 70 - Constants.Popup.margins,
             height: self.frame.height - 2
-        ), num: 30, minMax: false, reversedOrder: self.reverseOrder, outColor: self.writeColor, inColor: self.readColor, history: history)
+        ), num: 30, minMax: false, reversedOrder: self.reverseOrder, outColor: self.writeColor, inColor: self.readColor, animation: false, history: history)
         chart.setTooltipState(false)
         self.chart = chart
         

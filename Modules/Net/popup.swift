@@ -260,16 +260,18 @@ internal class Popup: PopupWrapper {
     }
     
     private func initChart() -> NSView {
-        let view: NSView = NSView(frame: NSRect(x: 0, y: 0, width: self.frame.width, height: 90))
-        view.heightAnchor.constraint(equalToConstant: view.bounds.height).isActive = true
+        let view = PopupChartBackgroundView(frame: NSRect(x: 0, y: 0, width: self.frame.width, height: 90))
+        view.heightAnchor.constraint(equalToConstant: 90).isActive = true
         
         let chart = NetworkChartView(
-            frame: NSRect(x: 0, y: 1, width: view.frame.width, height: view.frame.height - 2),
+            frame: NSRect(x: 1, y: 1, width: view.frame.width - 2, height: view.frame.height - 2),
             num: self.chartHistory, reversedOrder: self.reverseOrderState, outColor: self.uploadColor, inColor: self.downloadColor,
             scale: self.chartScale,
             fixedScale: Double(self.chartFixedScaleSize.toBytes(self.chartFixedScale)),
+            animation: false,
             history: self.bandwidthHistory
         )
+        chart.autoresizingMask = [.width, .height]
         chart.setBase(self.base)
         chart.setSpeedUnit(self.speedUnit)
         self.chart = chart

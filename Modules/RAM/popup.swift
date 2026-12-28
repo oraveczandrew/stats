@@ -16,7 +16,7 @@ internal class Popup: PopupWrapper {
     private let chartHistory = LineChartData(capacity: 180)
     
     private let chartHeight: CGFloat = 90
-    private let detailsHeight: CGFloat = (22*7) + Constants.Popup.separatorHeight + 16
+    private let detailsHeight: CGFloat = (22*7) + 16 + Constants.Popup.margins
     private let processHeight: CGFloat = 22
     
     private var usageField: NSTextField? = nil
@@ -179,10 +179,11 @@ internal class Popup: PopupWrapper {
     }
     
     private func initChart() -> NSView  {
-        let view: NSView = NSView(frame: NSRect(x: 0, y: 0, width: self.frame.width, height: self.chartHeight))
+        let view = PopupChartBackgroundView(frame: NSRect(x: 0, y: 0, width: self.frame.width, height: self.chartHeight))
         view.heightAnchor.constraint(equalToConstant: self.chartHeight).isActive = true
         let chartFrame = NSRect(x: 1, y: 0, width: view.frame.width - 2, height: view.frame.height)
-        let chart = LineChartView(frame: chartFrame, color: self.chartColor, scale: self.lineChartScale, fixedScale: self.lineChartFixedScale, history: self.chartHistory)
+        let chart = LineChartView(frame: chartFrame, color: self.chartColor, scale: self.lineChartScale, fixedScale: self.lineChartFixedScale, animation: false, history: self.chartHistory)
+        chart.autoresizingMask = [.width, .height]
         self.chart = chart
         
         view.addSubview(chart)
@@ -193,10 +194,10 @@ internal class Popup: PopupWrapper {
     private func initDetails() -> NSView  {
         let view: NSView = NSView(frame: NSRect(x: 0, y: 0, width: self.frame.width, height: self.detailsHeight))
         view.heightAnchor.constraint(equalToConstant: self.detailsHeight).isActive = true
-        let separator = separatorView(localizedString("Details"), origin: NSPoint(x: 0, y: self.detailsHeight-Constants.Popup.separatorHeight), width: self.frame.width)
-        let container: NSStackView = NSStackView(frame: NSRect(x: 0, y: 0, width: view.frame.width, height: separator.frame.origin.y))
+        let container: NSStackView = NSStackView(frame: NSRect(x: 0, y: 0, width: view.frame.width, height: view.frame.height))
         container.orientation = .vertical
         container.spacing = 0
+        container.edgeInsets = NSEdgeInsets(top: Constants.Popup.margins, left: 0, bottom: 0, right: 0)
         
         self.usedField = popupRow(container, title: "\(localizedString("Used")):", value: "").1
         let bar = BarChartView(size: 10, horizontal: true)
@@ -209,7 +210,6 @@ internal class Popup: PopupWrapper {
         self.swapField = popupRow(container, title: "\(localizedString("Swap")):", value: "").1
         self.pressureField = popupRow(container, title: "\(localizedString("Memory pressure")):", value: "").1
         
-        view.addSubview(separator)
         view.addSubview(container)
         
         return view

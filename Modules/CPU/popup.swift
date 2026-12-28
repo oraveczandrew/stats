@@ -26,7 +26,7 @@ internal class Popup: PopupWrapper {
             if SystemKit.shared.device.info.cpu?.pCores != nil {
                 count += 1
             }
-            return (22*count) + Constants.Popup.separatorHeight
+            return (22*count) + Constants.Popup.margins
         }
     }
     private let processHeight: CGFloat = 22
@@ -238,15 +238,19 @@ internal class Popup: PopupWrapper {
     }
     
     private func initChart() -> NSView {
-        let view = NSStackView(frame: NSRect(x: 0, y: 0, width: self.frame.width, height: 0))
-        view.orientation = .vertical
-        view.alignment = .centerX
-        view.spacing = Constants.Popup.spacing
+        let view = PopupChartBackgroundView(frame: NSRect(x: 0, y: 0, width: self.frame.width, height: 90))
+        view.heightAnchor.constraint(equalToConstant: 90).isActive = true
         
-        let lineChart = LineChartView(color: self.chartColor, scale: self.lineChartScale, fixedScale: self.lineChartFixedScale, history: self.chartHistory)
-        view.addArrangedSubview(lineChart)
-        lineChart.widthAnchor.constraint(equalTo: view.widthAnchor, constant: -2).isActive = true
-        lineChart.heightAnchor.constraint(equalToConstant: 70).isActive = true
+        let lineChart = LineChartView(
+            frame: NSRect(x: 1, y: 0, width: view.frame.width - 2, height: view.frame.height),
+            color: self.chartColor,
+            scale: self.lineChartScale,
+            fixedScale: self.lineChartFixedScale,
+            animation: false,
+            history: self.chartHistory
+        )
+        lineChart.autoresizingMask = [.width, .height]
+        view.addSubview(lineChart)
         self.lineChart = lineChart
         
         return view
@@ -255,13 +259,10 @@ internal class Popup: PopupWrapper {
     private func initDetails() -> NSView {
         let view: NSView = NSView(frame: NSRect(x: 0, y: 0, width: self.frame.width, height: self.detailsHeight))
         view.heightAnchor.constraint(equalToConstant: view.bounds.height).isActive = true
-        let separator = separatorView(localizedString("Details"), origin: NSPoint(
-            x: 0,
-            y: self.detailsHeight-Constants.Popup.separatorHeight
-        ), width: self.frame.width)
-        let container: NSStackView = NSStackView(frame: NSRect(x: 0, y: 0, width: view.frame.width, height: separator.frame.origin.y))
+        let container: NSStackView = NSStackView(frame: NSRect(x: 0, y: 0, width: view.frame.width, height: view.frame.height))
         container.orientation = .vertical
         container.spacing = 0
+        container.edgeInsets = NSEdgeInsets(top: Constants.Popup.margins, left: 0, bottom: 0, right: 0)
         
         (self.systemColorView, _, self.systemField) = popupWithColorRow(container, color: self.systemColor, title: "\(localizedString("System")):", value: "")
         (self.userColorView, _, self.userField) = popupWithColorRow(container, color: self.userColor, title: "\(localizedString("User")):", value: "")
@@ -283,7 +284,6 @@ internal class Popup: PopupWrapper {
             (self.sCoresColorView, _, self.sCoresField) = popupWithColorRow(container, color: self.sCoresColor, title: "\(localizedString("Super cores")):", value: "")
         }
         
-        view.addSubview(separator)
         view.addSubview(container)
         
         return view
