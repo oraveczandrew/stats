@@ -147,7 +147,7 @@ internal class Preview: PreviewWrapper {
     private func renderUsage(_ value: [Sensor_p]) {
         guard (self.window?.isVisible ?? false) || !self.initialized else { return }
         if !self.initialized {
-            let types: [SensorType] = [.fan, .temperature, .voltage, .current, .power, .energy]
+            let types: [SensorType] = [.fan, .temperature, .frequency, .voltage, .current, .power, .energy]
             let grouped = Dictionary(grouping: value.compactMap { self.readings[$0.key] }) { $0.sensor.type }
             let groups = types.compactMap { type in
                 grouped[type].map { ReadingGroup(type: type, readings: $0) }
