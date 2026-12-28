@@ -633,18 +633,16 @@ public class ProcessReader: Reader<[Disk_process]> {
     }
     
     public override func read() {
-        guard self.numberOfProcesses != 0, let output = processList(path: "/bin/ps", arguments: ["-Aceo pid,comm", "-r"]) else { return }
+        guard self.numberOfProcesses != 0 else { return }
         
         var snapshot = self.list
         var times = self.lastActive
         let date = Date()
         var processes: [Disk_process] = []
         var activePIDs = Set<Int32>()
-        output.enumerateLines { (line, _) in
-            let str = line.trimmingCharacters(in: .whitespaces)
-            let pidFind = str.findAndCrop(pattern: "^\\d+")
-            guard let pid = Int32(pidFind.cropped) else { return }
-            let name = pidFind.remain
+        
+        for pid in allProcessIDs() {
+            guard let name = processName(for: pid) else { continue }
             
             var usage = rusage_info_current()
             let result = withUnsafeMutablePointer(to: &usage) {
@@ -652,7 +650,7 @@ public class ProcessReader: Reader<[Disk_process]> {
                     proc_pid_rusage(pid, RUSAGE_INFO_CURRENT, $0)
                 }
             }
-            guard result != -1 else { return }
+            guard result != -1 else { continue }
             
             let bytesRead = Int(clamping: usage.ri_diskio_bytesread)
             let bytesWritten = Int(clamping: usage.ri_diskio_byteswritten)

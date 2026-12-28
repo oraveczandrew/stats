@@ -10,6 +10,30 @@
 //
 
 import Cocoa
+import Darwin
+
+public func allProcessIDs() -> [pid_t] {
+    let count = proc_listallpids(nil, 0)
+    guard count > 0 else { return [] }
+    
+    var pids = [pid_t](repeating: 0, count: Int(count) + 32)
+    let result = proc_listallpids(&pids, Int32(pids.count * MemoryLayout<pid_t>.size))
+    guard result > 0 else { return [] }
+    return Array(pids.prefix(Int(result))).filter { $0 > 0 }
+}
+
+public func processName(for pid: pid_t) -> String? {
+    var path = [CChar](repeating: 0, count: 4096)
+    if proc_pidpath(pid, &path, UInt32(path.count)) > 0 {
+        return URL(fileURLWithPath: String(cString: path)).lastPathComponent
+    }
+    
+    var name = [CChar](repeating: 0, count: 256)
+    if proc_name(pid, &name, UInt32(name.count)) > 0 {
+        return String(cString: name)
+    }
+    return nil
+}
 
 public protocol Process_p {
     var pid: Int { get }

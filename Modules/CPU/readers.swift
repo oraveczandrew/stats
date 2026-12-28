@@ -182,6 +182,7 @@ internal class LoadReader: Reader<CPU_Load> {
 
 public class ProcessReader: Reader<[TopProcess]> {
     private let title: String = "CPU"
+    private var previous: (uptime: TimeInterval, cpuTimes: [Int: UInt64])?
     
     private var numberOfProcesses: Int {
         get { Store.shared.int(key: "\(self.title)_processes", defaultValue: 8) }
@@ -194,39 +195,53 @@ public class ProcessReader: Reader<[TopProcess]> {
     }
     
     public override func read() {
-        if self.numberOfProcesses == 0 {
-            return
-        }
+        guard self.numberOfProcesses > 0 else { return }
         
-        guard let output = processList(path: "/bin/ps", arguments: ["-Aceo pid,pcpu,comm", "-r"]) else { return }
-        
-        var index = 0
+        let now = ProcessInfo.processInfo.systemUptime
+        let previous = self.previous
+        var timebase = mach_timebase_info_data_t()
+        mach_timebase_info(&timebase)
+        let nowAbsolute = mach_absolute_time()
+        var current: [Int: UInt64] = [:]
         var processes: [TopProcess] = []
-        output.enumerateLines { (line, stop) in
-            if index != 0 {
-                let str = line.trimmingCharacters(in: .whitespaces)
-                let pidFind = str.findAndCrop(pattern: "^\\d+")
-                let usageFind = pidFind.remain.findAndCrop(pattern: "^[0-9,.]+ ")
-                let command = usageFind.remain.trimmingCharacters(in: .whitespaces)
-                let pid = Int(pidFind.cropped) ?? 0
-                let usage = Double(usageFind.cropped.replacingOccurrences(of: ",", with: ".")) ?? 0
-                
-                var name: String = command
-                if let app = NSRunningApplication(processIdentifier: pid_t(pid)), let n = app.localizedName {
-                    name = n
+        
+        for pid in allProcessIDs() {
+            var usage = rusage_info_current()
+            let result = withUnsafeMutablePointer(to: &usage) {
+                $0.withMemoryRebound(to: (rusage_info_t?.self), capacity: 1) {
+                    proc_pid_rusage(pid, RUSAGE_INFO_CURRENT, $0)
                 }
-                if command.contains("com.apple.Virtua") && name.contains("Docker") {
-                    name = "Docker"
-                }
-                
-                processes.append(TopProcess(pid: pid, name: name, usage: usage))
+            }
+            guard result != -1 else { continue }
+            
+            let total = usage.ri_user_time + usage.ri_system_time
+            current[Int(pid)] = total
+            
+            let percent: Double
+            if let previous, now > previous.uptime, now - previous.uptime <= 5, let old = previous.cpuTimes[Int(pid)] {
+                let delta = total >= old ? total - old : total
+                percent = Double(delta) / ((now - previous.uptime) * 1_000_000_000) * 100
+            } else {
+                let start = usage.ri_proc_start_abstime
+                let elapsed = nowAbsolute > start ? Double(nowAbsolute - start) * Double(timebase.numer) / Double(timebase.denom) : 0
+                percent = elapsed > 0 ? Double(total) / elapsed * 100 : 0
             }
             
-            if index == self.numberOfProcesses { stop = true }
-            index += 1
+            guard let command = processName(for: pid) else { continue }
+            var name = command
+            if let app = NSRunningApplication(processIdentifier: pid), let localizedName = app.localizedName {
+                name = localizedName
+            }
+            if command.contains("com.apple.Virtua") && name.contains("Docker") {
+                name = "Docker"
+            }
+            
+            processes.append(TopProcess(pid: Int(pid), name: name, usage: percent))
         }
         
-        self.callback(processes)
+        self.previous = (now, current)
+        processes.sort { $0.usage > $1.usage }
+        self.callback(Array(processes.prefix(self.numberOfProcesses)))
     }
 }
 
@@ -604,6 +619,38 @@ public class LimitReader: Reader<CPU_Limit> {
     private var limits: CPU_Limit = CPU_Limit()
     
     public override func read() {
+        if let limits = self.readIORegistryLimits() {
+            self.limits = limits
+            self.callback(self.limits)
+            return
+        }
+        self.readPMSetLimits()
+    }
+    
+    private func readIORegistryLimits() -> CPU_Limit? {
+        let service = IOServiceGetMatchingService(kIOMainPortDefault, IOServiceMatching("IOPMrootDomain"))
+        guard service != 0 else { return nil }
+        defer { IOObjectRelease(service) }
+        
+        guard let properties = IORegistryEntryCreateCFProperty(service, "Power Status" as CFString, kCFAllocatorDefault, 0)?.takeRetainedValue() as? [String: Any],
+              let values = properties["CPU_Power_Limits"] as? [String: Any] else {
+            return nil
+        }
+        
+        var limits = CPU_Limit()
+        if let value = values["CPU_Scheduler_Limit"] as? NSNumber {
+            limits.scheduler = value.intValue
+        }
+        if let value = values["CPU_Available_CPUs"] as? NSNumber {
+            limits.cpus = value.intValue
+        }
+        if let value = values["CPU_Speed_Limit"] as? NSNumber {
+            limits.speed = value.intValue
+        }
+        return limits
+    }
+    
+    private func readPMSetLimits() {
         let task = Process()
         task.executableURL = URL(fileURLWithPath: "/usr/bin/pmset")
         task.arguments = ["-g", "therm"]
@@ -648,47 +695,19 @@ public class AverageLoadReader: Reader<CPU_AverageLoad> {
     private var load: CPU_AverageLoad = CPU_AverageLoad()
     
     public override func setup() {
-        self.popup = false
+        self.popup = true
+        self.preview = true
         self.setInterval(15)
     }
     
     public override func read() {
-        let task = Process()
-        task.executableURL = URL(fileURLWithPath: "/usr/bin/uptime")
+        var loads = [Double](repeating: 0, count: 3)
+        let count = loads.withUnsafeMutableBufferPointer { getloadavg($0.baseAddress, 3) }
+        guard count == 3 else { return }
         
-        let outputPipe = Pipe()
-        defer {
-            outputPipe.fileHandleForReading.closeFile()
-        }
-        task.standardOutput = outputPipe
-        
-        do {
-            try task.run()
-        } catch let err {
-            error("error read uptime: \(err.localizedDescription)", log: self.log)
-            return
-        }
-        
-        let outputData = outputPipe.fileHandleForReading.readDataToEndOfFile()
-        guard let raw = String(data: outputData, encoding: .utf8), let line = raw.split(separator: "\n").first else {
-            return
-        }
-        
-        let str = line.trimmingCharacters(in: .whitespaces)
-        let strFind = str.findAndCrop(pattern: "(\\d+(.|,)\\d+ *){3}$")
-        let strArr = strFind.cropped.split(separator: " ")
-        guard strArr.count == 3 else { return }
-        
-        var list: [Double] = []
-        strArr.forEach { (n: Substring) in
-            let value = Double(n.replacingOccurrences(of: ",", with: ".")) ?? 0
-            list.append(value)
-        }
-        guard list.count == 3 else { return }
-        
-        self.load.load1 = list[0]
-        self.load.load5 = list[1]
-        self.load.load15 = list[2]
+        self.load.load1 = loads[0]
+        self.load.load5 = loads[1]
+        self.load.load15 = loads[2]
         
         self.callback(self.load)
     }

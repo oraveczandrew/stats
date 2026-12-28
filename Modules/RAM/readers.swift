@@ -10,6 +10,7 @@
 //
 
 import Cocoa
+import Darwin
 import Kit
 
 internal class UsageReader: Reader<RAM_Usage> {
@@ -131,28 +132,35 @@ public class ProcessReader: Reader<[TopProcess]> {
     }
     
     public override func read() {
-        if self.numberOfProcesses == 0 {
-            return
-        }
-        
-        let arguments: [String]
-        if self.combinedProcesses {
-            arguments = ["-l", "1", "-o", "mem", "-stats", "pid,command,mem"]
-        } else {
-            arguments = ["-l", "1", "-o", "mem", "-n", "\(self.numberOfProcesses)", "-stats", "pid,command,mem"]
-        }
-        
-        guard let output = processList(path: "/usr/bin/top", arguments: arguments) else { return }
+        guard self.numberOfProcesses > 0 else { return }
         
         var processes: [TopProcess] = []
-        output.enumerateLines { (line, _) in
-            if line.matches("^\\d+\\** +.* +\\d+[A-Z]*\\+?\\-? *$") {
-                processes.append(ProcessReader.parseProcess(line))
+        for pid in allProcessIDs() {
+            var usage = rusage_info_current()
+            let result = withUnsafeMutablePointer(to: &usage) {
+                $0.withMemoryRebound(to: (rusage_info_t?.self), capacity: 1) {
+                    proc_pid_rusage(pid, RUSAGE_INFO_CURRENT, $0)
+                }
             }
+            guard result != -1 else { continue }
+            
+            let footprint = max(usage.ri_phys_footprint, usage.ri_resident_size)
+            guard footprint > 0, let command = processName(for: pid) else { continue }
+            
+            var name = command
+            if let app = NSRunningApplication(processIdentifier: pid), let localizedName = app.localizedName {
+                name = localizedName
+            }
+            if command.contains("com.apple.Virtua") && name.contains("Docker") {
+                name = "Docker"
+            }
+            
+            processes.append(TopProcess(pid: Int(pid), name: name, usage: Double(footprint)))
         }
         
         if !self.combinedProcesses {
-            self.callback(processes)
+            processes.sort { $0.usage > $1.usage }
+            self.callback(Array(processes.prefix(self.numberOfProcesses)))
             return
         }
         
