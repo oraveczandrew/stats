@@ -10,6 +10,7 @@
 //
 
 import Cocoa
+import IOKit
 import Kit
 
 internal class LoadReader: Reader<CPU_Load> {
@@ -301,6 +302,10 @@ public class FrequencyReader: Reader<CPU_Frequency> {
     private let measurementCount: Int = 4
     private let isReadingQueue = DispatchQueue(label: "com.example.isReadingQueue")
     
+    #if arch(x86_64)
+    private var energyConnection: io_connect_t = 0
+    #endif
+    
     private var _isReading: Bool = false
     private var isReading: Bool {
         get { self.isReadingQueue.sync { self._isReading } }
@@ -318,6 +323,9 @@ public class FrequencyReader: Reader<CPU_Frequency> {
     public override func setup() {
         self.popup = true
         self.preview = true
+        #if arch(x86_64)
+        self.setupEnergyDriver()
+        #else
         self.eCoreFreqs = SystemKit.shared.device.info.cpu?.eCoreFrequencies ?? []
         self.pCoreFreqs = SystemKit.shared.device.info.cpu?.pCoreFrequencies ?? []
         self.sCoreFreqs = SystemKit.shared.device.info.cpu?.sCoreFrequencies ?? []
@@ -328,9 +336,14 @@ public class FrequencyReader: Reader<CPU_Frequency> {
         var dict: Unmanaged<CFMutableDictionary>?
         self.subscription = IOReportCreateSubscription(nil, self.channels, &dict, 0, nil)
         dict?.release()
+        #endif
     }
     
     public override func read() {
+        #if arch(x86_64)
+        self.readEnergyDriver()
+        return
+        #else
         guard !self.isReading, !self.eCoreFreqs.isEmpty || !self.pCoreFreqs.isEmpty || !self.sCoreFreqs.isEmpty, self.channels != nil, self.subscription != nil else { return }
         self.isReading = true
         let minECoreFreq = Double(self.eCoreFreqs.min() ?? 0)
@@ -397,7 +410,74 @@ public class FrequencyReader: Reader<CPU_Frequency> {
             self.callback(CPU_Frequency(value: value, eCore: eFreq, pCore: pFreq, sCore: sFreq))
             self.isReading = false
         }
+        #endif
     }
+    
+    #if arch(x86_64)
+    private func setupEnergyDriver() {
+        var iterator: io_iterator_t = 0
+        guard IOServiceGetMatchingServices(kIOMainPortDefault, IOServiceMatching("com_intel_driver_EnergyDriver"), &iterator) == KERN_SUCCESS else {
+            error("EnergyDriver not found", log: self.log)
+            return
+        }
+        defer { IOObjectRelease(iterator) }
+        
+        let service = IOIteratorNext(iterator)
+        guard service != 0 else {
+            error("EnergyDriver service not available", log: self.log)
+            return
+        }
+        defer { IOObjectRelease(service) }
+        
+        let kr = IOServiceOpen(service, mach_task_self_, 0, &self.energyConnection)
+        if kr != KERN_SUCCESS {
+            error("Failed to open EnergyDriver: 0x\(String(kr, radix: 16))", log: self.log)
+            self.energyConnection = 0
+        }
+    }
+    
+    private func readEnergyDriver() {
+        guard self.energyConnection != 0 else {
+            self.callback(nil)
+            return
+        }
+        
+        var command = [UInt8](repeating: 0, count: 48)
+        command.withUnsafeMutableBytes { raw in
+            let base = raw.baseAddress!
+            base.storeBytes(of: UInt32(2), toByteOffset: 0, as: UInt32.self)
+            base.storeBytes(of: UInt32(0x198), toByteOffset: 8, as: UInt32.self)
+            base.storeBytes(of: UInt32(1), toByteOffset: 0x28, as: UInt32.self)
+        }
+        
+        var output: UInt64 = 0
+        var outputSize = MemoryLayout<UInt64>.size
+        let kr = command.withUnsafeBytes { raw in
+            withUnsafeMutablePointer(to: &output) { out in
+                IOConnectCallMethod(
+                    self.energyConnection,
+                    2,
+                    nil,
+                    0,
+                    raw.baseAddress,
+                    command.count,
+                    nil,
+                    nil,
+                    out,
+                    &outputSize
+                )
+            }
+        }
+        guard kr == KERN_SUCCESS else {
+            self.callback(nil)
+            return
+        }
+        
+        let ratio = Double((output >> 8) & 0xff)
+        let frequency = ratio * 100
+        self.callback(CPU_Frequency(value: frequency > 0 ? frequency : nil))
+    }
+    #endif
     
     private func calculateFrequencies(dict: CFDictionary, freqs: [Int32]) -> Double? {
         guard !freqs.isEmpty else { return nil }
