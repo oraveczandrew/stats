@@ -10,6 +10,7 @@
 //
 
 import Cocoa
+import IOKit
 import Kit
 
 internal class SensorsReader: Reader<Sensors_List> {
@@ -30,7 +31,14 @@ internal class SensorsReader: Reader<Sensors_List> {
     private var subscription: IOReportSubscriptionRef? = nil
     private var powers: (CPU: Double, GPU: Double, ANE: Double, RAM: Double, PCI: Double) = (0.0, 0.0, 0.0, 0.0, 0.0)
     
+    #if arch(x86_64)
+    private var energyConnection: io_connect_t = 0
+    #endif
+    
     public override func setup() {
+        #if arch(x86_64)
+        self.setupEnergyDriver()
+        #endif
         self.channels = self.getChannels()
         var dict: Unmanaged<CFMutableDictionary>?
         self.subscription = IOReportCreateSubscription(nil, self.channels, &dict, 0, nil)
@@ -44,6 +52,11 @@ internal class SensorsReader: Reader<Sensors_List> {
     deinit {
         NSWorkspace.shared.notificationCenter.removeObserver(self)
         AppleSiliconSensorsReset()
+        #if arch(x86_64)
+        if self.energyConnection != 0 {
+            IOServiceClose(self.energyConnection)
+        }
+        #endif
     }
     
     public override func stop() {
@@ -170,6 +183,12 @@ internal class SensorsReader: Reader<Sensors_List> {
             sensors[i].value = newValue
         }
         
+        #if arch(x86_64)
+        if let idx = sensors.firstIndex(where: { $0.key == "CPUFrequency" }), let frequency = self.readCPUFrequency() {
+            sensors[idx].value = frequency
+        }
+        #endif
+        
         var cpuSensors = sensors.filter({ $0.group == .CPU && $0.type == .temperature && $0.average }).map{ $0.value }
         var gpuSensors = sensors.filter({ $0.group == .GPU && $0.type == .temperature && $0.average }).map{ $0.value }
         
@@ -288,6 +307,12 @@ internal class SensorsReader: Reader<Sensors_List> {
     private func initCalculatedSensors(_ sensors: [Sensor_p]) -> [Sensor_p] {
         var list: [Sensor_p] = []
         
+        #if arch(x86_64)
+        if let frequency = self.readCPUFrequency() {
+            list.append(Sensor(key: "CPUFrequency", name: "CPU Frequency", value: frequency, group: .CPU, type: .frequency, platforms: [.intel], isComputed: true))
+        }
+        #endif
+        
         var cpuSensors = sensors.filter({ $0.group == .CPU && $0.type == .temperature && $0.average }).map{ $0.value }
         var gpuSensors = sensors.filter({ $0.group == .GPU && $0.type == .temperature && $0.average }).map{ $0.value }
         
@@ -334,6 +359,66 @@ internal class SensorsReader: Reader<Sensors_List> {
             }
         }).sorted { $0.key.lowercased() < $1.key.lowercased() }
     }
+    
+    #if arch(x86_64)
+    private func setupEnergyDriver() {
+        var iterator: io_iterator_t = 0
+        guard IOServiceGetMatchingServices(kIOMainPortDefault, IOServiceMatching("com_intel_driver_EnergyDriver"), &iterator) == KERN_SUCCESS else {
+            error("EnergyDriver not found", log: self.log)
+            return
+        }
+        defer { IOObjectRelease(iterator) }
+        
+        let service = IOIteratorNext(iterator)
+        guard service != 0 else {
+            error("EnergyDriver service not available", log: self.log)
+            return
+        }
+        defer { IOObjectRelease(service) }
+        
+        let kr = IOServiceOpen(service, mach_task_self_, 0, &self.energyConnection)
+        if kr != KERN_SUCCESS {
+            error("Failed to open EnergyDriver: 0x\(String(kr, radix: 16))", log: self.log)
+            self.energyConnection = 0
+        }
+    }
+    
+    private func readCPUFrequency() -> Double? {
+        guard self.energyConnection != 0 else { return nil }
+        
+        var command = [UInt8](repeating: 0, count: 48)
+        command.withUnsafeMutableBytes { raw in
+            let base = raw.baseAddress!
+            base.storeBytes(of: UInt32(2), toByteOffset: 0, as: UInt32.self)
+            base.storeBytes(of: UInt32(0x198), toByteOffset: 8, as: UInt32.self)
+            base.storeBytes(of: UInt32(1), toByteOffset: 0x28, as: UInt32.self)
+        }
+        
+        var output: UInt64 = 0
+        var outputSize = MemoryLayout<UInt64>.size
+        let kr = command.withUnsafeBytes { raw in
+            withUnsafeMutablePointer(to: &output) { out in
+                IOConnectCallMethod(
+                    self.energyConnection,
+                    2,
+                    nil,
+                    0,
+                    raw.baseAddress,
+                    command.count,
+                    nil,
+                    nil,
+                    out,
+                    &outputSize
+                )
+            }
+        }
+        guard kr == KERN_SUCCESS else { return nil }
+        
+        let ratio = Double((output >> 8) & 0xff)
+        let frequency = ratio * 100
+        return frequency > 0 ? frequency : nil
+    }
+    #endif
     
     public func unknownCallback() {
         self.unknownSensorsState = Store.shared.bool(key: "Sensors_unknown", defaultValue: false)
@@ -452,7 +537,7 @@ extension SensorsReader {
             page = 0xff08
             usage = 0x0003
             eventType = kIOHIDEventTypePower
-        case .power, .energy, .fan: break
+        case .power, .energy, .frequency, .fan: break
         }
         
         return (page, usage, eventType)

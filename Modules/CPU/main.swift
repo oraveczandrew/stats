@@ -163,12 +163,11 @@ public class CPU: Module {
         self.limitReader = LimitReader(.CPU, popup: true) { [weak self] value in
             self?.popupView.limitCallback(value)
         }
-        #else
+        #endif
         self.frequencyReader = FrequencyReader(.CPU) { [weak self] value in
             self?.popupView.frequencyCallback(value)
             self?.previewView.frequencyCallback(value)
         }
-        #endif
         
         self.settingsView.callback = { [weak self] in
             self?.loadReader?.read()

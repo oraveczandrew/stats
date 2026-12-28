@@ -170,7 +170,9 @@ internal class Popup: PopupWrapper {
             filtered = filtered.filter{ $0.popupState }
             if filtered.isEmpty { return }
             
-            self.addArrangedSubview(separatorView(localizedString(typ.rawValue), width: Constants.Popup.width))
+            let separator = separatorView(localizedString(typ.rawValue), width: Constants.Popup.width)
+            separator.widthAnchor.constraint(equalToConstant: Constants.Popup.width).isActive = true
+            self.addArrangedSubview(separator)
             groups.forEach { (group: SensorGroup) in
                 filtered.filter{ $0.group == group }.forEach { (s: Sensor_p) in
                     let history = self.chartHistory[s.key] ?? LineChartData(capacity: 120)

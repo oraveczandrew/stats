@@ -112,9 +112,11 @@ public class StackWidget: WidgetWrapper {
             return
         }
         
+        let compact = self.title == "Sensors"
+        let edgeSpacing: CGFloat = compact ? 0 : Constants.Widget.spacing
         let num: Int = Int(round(Double(values.count) / 2))
-        var totalWidth: CGFloat = Constants.Widget.spacing  // opening space
-        var x: CGFloat = Constants.Widget.spacing
+        var totalWidth: CGFloat = edgeSpacing  // opening space
+        var x: CGFloat = edgeSpacing
         
         var i = 0
         while i < values.count {
@@ -134,8 +136,9 @@ public class StackWidget: WidgetWrapper {
                 totalWidth += width
                 
                 if num != 1 && (i/2) != num {
-                    x += Constants.Widget.spacing
-                    totalWidth += Constants.Widget.spacing
+                    let gap: CGFloat = compact ? 1 : Constants.Widget.spacing
+                    x += gap
+                    totalWidth += gap
                 }
                 
                 i += 1
@@ -147,14 +150,15 @@ public class StackWidget: WidgetWrapper {
                 
                 // add margins between columns
                 if values.count != 1 && i != values.count {
-                    x += Constants.Widget.spacing
-                    totalWidth += Constants.Widget.spacing
+                    let gap: CGFloat = compact ? 1 : Constants.Widget.spacing
+                    x += gap
+                    totalWidth += gap
                 }
             }
             
             i += 1
         }
-        totalWidth += Constants.Widget.spacing // closing space
+        totalWidth += edgeSpacing // closing space
         
         guard self.fitToContent || abs(self.frame.width - totalWidth) > 2 else { return }
         self.setWidth(totalWidth)
@@ -170,10 +174,13 @@ public class StackWidget: WidgetWrapper {
             alignment = self.alignment
         }
         
-        let entry = self.textCache.entry(element.value, key: "one|\(monospacedFontState)|\(alignment.rawValue)") {
+        let compact = self.title == "Sensors"
+        let fontSize: CGFloat = compact ? 9 : 13
+        let fontWeight: NSFont.Weight = compact ? .light : .regular
+        let entry = self.textCache.entry(element.value, key: "one|\(monospacedFontState)|\(alignment.rawValue)|\(compact)") {
             let font: NSFont = monospacedFontState
-                ? NSFont.monospacedDigitSystemFont(ofSize: 13, weight: .regular)
-                : NSFont.systemFont(ofSize: 13, weight: .regular)
+                ? NSFont.monospacedDigitSystemFont(ofSize: fontSize, weight: fontWeight)
+                : NSFont.systemFont(ofSize: fontSize, weight: fontWeight)
             let style = NSMutableParagraphStyle()
             style.alignment = alignment
             return [
@@ -184,11 +191,14 @@ public class StackWidget: WidgetWrapper {
         }
         
         var width: CGFloat = self.oneRowWidth
-        if !fixedSizeState {
+        if compact {
+            width = entry.width.rounded(.up)
+        } else if !fixedSizeState {
             width = self.columnWidth(entry.width, key: "one|\(element.key)")
         }
         
-        let rect = CGRect(x: x, y: (Constants.Widget.height-13)/2, width: width, height: 13)
+        let height: CGFloat = compact ? 11 : 13
+        let rect = CGRect(x: x, y: (Constants.Widget.height-height)/2, width: width, height: height)
         entry.string.draw(with: rect)
         
         return width
@@ -205,11 +215,13 @@ public class StackWidget: WidgetWrapper {
             alignment = self.alignment
         }
         
-        let key = "two|\(monospacedFontState)|\(alignment.rawValue)"
+        let compact = self.title == "Sensors"
+        let fontSize: CGFloat = compact ? 9 : 10
+        let key = "two|\(monospacedFontState)|\(alignment.rawValue)|\(compact)"
         let attributes: () -> [NSAttributedString.Key: Any] = {
             let font: NSFont = monospacedFontState
-                ? NSFont.monospacedDigitSystemFont(ofSize: 10, weight: .light)
-                : NSFont.systemFont(ofSize: 10, weight: .light)
+                ? NSFont.monospacedDigitSystemFont(ofSize: fontSize, weight: .light)
+                : NSFont.systemFont(ofSize: fontSize, weight: .light)
             let style = NSMutableParagraphStyle()
             style.alignment = alignment
             return [

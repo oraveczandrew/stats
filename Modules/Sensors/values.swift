@@ -27,6 +27,7 @@ public enum SensorType: String, Codable {
     case current = "Current"
     case power = "Power"
     case energy = "Energy"
+    case frequency = "Frequency"
     case fan = "Fans"
     
     var remoteCode: String {
@@ -41,6 +42,8 @@ public enum SensorType: String, Codable {
             return "p"
         case .energy:
             return "e"
+        case .frequency:
+            return "q"
         case .fan:
             return "f"
         }
@@ -211,6 +214,8 @@ public struct Sensor: Sensor_p, Codable {
             return "Wh"
         case .current:
             return "A"
+        case .frequency:
+            return "MHz"
         case .fan:
             return "RPM"
         }
@@ -227,6 +232,8 @@ public struct Sensor: Sensor_p, Codable {
             return "Wh"
         case .current:
             return "A"
+        case .frequency:
+            return "MHz"
         default:
             return ""
         }
@@ -245,6 +252,8 @@ public struct Sensor: Sensor_p, Codable {
         case .current:
             let val = self.value >= 100 ? "\(Int(self.value))" : String(format: "%.2f", self.value)
             return "\(val)\(self.unit)"
+        case .frequency:
+            return String(format: "%.1fG", self.value / 1000)
         case .fan:
             return "\(Int(self.value)) \(self.unit)"
         }
@@ -262,6 +271,8 @@ public struct Sensor: Sensor_p, Codable {
         case .current:
             let val = self.value >= 100 ? "\(Int(self.value))" : String(format: "%.2f", self.value)
             return "\(val)\(self.unit)"
+        case .frequency:
+            return String(format: "%.1fG", self.value / 1000)
         case .fan:
             return "\(Int(self.value)) \(self.unit)"
         }
@@ -273,6 +284,8 @@ public struct Sensor: Sensor_p, Codable {
         case .voltage, .power, .energy, .current:
             let val = self.value >= 9.95 ? "\(Int(round(self.value)))" : String(format: "%.1f", self.value)
             return "\(val)\(self.unit)"
+        case .frequency:
+            return String(format: "%.1fG", self.value / 1000)
         case .fan:
             return "\(Int(self.value))"
         }
